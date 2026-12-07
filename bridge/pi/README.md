@@ -11,9 +11,9 @@ Flue-side bridge to the Pi coding agent.
 
 ## Prerequisites
 
-- Pi on PATH, version **1.4.0 or later** - 1.4.0 is the release where bridging
-  (the RPC surface this package drives) was introduced, so anything after it
-  supports the bridge. The installed reference version is 1.4.0.
+- Pi on PATH. The RPC surface this package drives has existed since long before
+  1.x (the v0.15 era). Tested on Pi **1.4.0** and **1.8.0**; the installed
+  reference version is 1.8.0.
 - Node >= 22 for the Pi launcher.
 - Peer dependencies: `@flue/runtime` and `valibot` are supplied by the
   consuming Flue project.
