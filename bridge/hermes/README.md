@@ -10,9 +10,16 @@ Flue-side bridge to the Hermes long-horizon agent.
 
 ## Prerequisites
 
-- Hermes on the host, **with the gateway JSON-RPC patch** - the stock stable
-  release does not expose the surface this bridge drives. The patch against
-  `hermes_cli/web_server.py` is in `patches/hermes-web-server-gateway.patch`
-  (257 added lines, generated from the installed tree on 2026-12-07).
+- **Hermes on the host, with gateway/bridging support.**
+  - Tested against: Hermes Agent `v0.23.5+342.g21ae8b6` (stable, 2026-09-24).
+  - That stable release does **not** expose the gateway JSON-RPC surface the
+    bridge drives, so the bridge requires the patch in
+    `patches/hermes-web-server-gateway.patch` (applied to
+    `hermes_cli/web_server.py`; 257 added lines, generated from the installed
+    tree on 2026-12-07).
+  - The owner states that a specific later Hermes version starts supporting
+    bridging natively. The exact version is **UNVERIFIED** - before relying on
+    native support, check that `hermes gateway attach --json` exists and returns
+    a ready gateway; if it does, the patch is not needed.
 - Peer dependencies: `@flue/runtime` and `valibot` are supplied by the
   consuming Flue project.
