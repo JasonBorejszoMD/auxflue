@@ -1,0 +1,10 @@
+{
+  "name": "@auxilium/flue-pi-bridge",
+  "version": "0.1.0",
+  "description": "Flue-side Pi bridge: drives a Pi coding-agent RPC child process and exposes it as a Flue tool.",
+  "keywords": ["flue", "pi", "bridge", "agent"],
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": { "./pi-bridge": "./pi-bridge.ts", "./pi-delegate": "./pi-delegate.ts" },
+  "peerDependencies": { "@flue/runtime": "*", "valibot": "*" }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@auxilium/flue-hermes-bridge",
+  "version": "0.1.0",
+  "description": "Flue-side Hermes bridge: drives the long-horizon Hermes agent over its gateway JSON-RPC/WebSocket protocol and exposes it as a Flue tool.",
+  "keywords": ["flue", "hermes", "bridge", "agent"],
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": { "./hermes-bridge": "./hermes-bridge.ts", "./hermes-delegate": "./hermes-delegate.ts" },
+  "peerDependencies": { "@flue/runtime": "*", "valibot": "*" }
+}
