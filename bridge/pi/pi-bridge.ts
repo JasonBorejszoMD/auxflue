@@ -78,6 +78,10 @@ export class PiBridge {
   private eventSequence = 0;
   private eventLog: WriteStream | null = null;
   private settledWaiters: Array<(event: PiEvent) => void> = [];
+  /** Repetition guard: only pathological runs of identical tool calls trip it. */
+  private lastToolSignature: string | null = null;
+  private toolRepeatCount = 0;
+  private readonly toolRepeatLimit: number = Number(process.env.PI_TOOL_REPEAT_LIMIT ?? 65) || 65;
   private exitWaiters: Array<(code: number | null) => void> = [];
   private exited = false;
 
@@ -160,6 +164,31 @@ export class PiBridge {
     const event = record as PiEvent;
     this.eventSequence += 1;
     this.eventLog?.write(JSON.stringify({ sequence: this.eventSequence, receivedAt: new Date().toISOString(), event }) + '\n');
+    if (event.type === 'tool_execution_start') {
+      const record = event as unknown as Record<string, unknown>;
+      const tool = String(record.toolName ?? record.name ?? '');
+      const args = record.args ?? record.input ?? null;
+      const signature = tool + ' ' + JSON.stringify(args);
+      if (signature === this.lastToolSignature) {
+        this.toolRepeatCount += 1;
+      } else {
+        this.lastToolSignature = signature;
+        this.toolRepeatCount = 1;
+      }
+      if (this.toolRepeatCount >= this.toolRepeatLimit) {
+        // Pathological repetition: record why, settle the run as aborted, stop the child.
+        this.eventLog?.write(JSON.stringify({
+          sequence: this.eventSequence, receivedAt: new Date().toISOString(),
+          event: { type: 'duplicate_tool_call_guard', repeatedTool: tool, count: this.toolRepeatCount },
+        }) + '\n');
+        const trip = { type: 'agent_settled', aborted: true, reason: 'duplicate_tool_call_guard', repeatedTool: tool } as unknown as PiEvent;
+        const waiters = this.settledWaiters;
+        this.settledWaiters = [];
+        for (const waiter of waiters) waiter(trip);
+        void this.stop().catch(() => undefined);
+        return;
+      }
+    }
     this.options.onEvent?.(event);
     if (event.type === 'agent_settled') {
       const waiters = this.settledWaiters;
