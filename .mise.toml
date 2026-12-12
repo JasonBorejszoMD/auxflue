@@ -1,0 +1,4 @@
+# AuxFlue runtime pin - authoritative over system-wide versions.
+# baseline - no runtime requirement declared yet; adjust when this project declares its own runtime.
+[tools]
+node = "24.22.1"

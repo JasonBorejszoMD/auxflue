@@ -6,7 +6,7 @@ import { openAICompletionsApi } from '@earendil-works/pi-ai/api/openai-completio
 import { bwrap } from '../sandboxes/bwrap.ts';
 
 const MODEL_ID = process.env.COMPOSITE_MODEL_ID ?? 'koboldcpp/Qwen3.8-27B-Turbo-Brilliance-50X-RI-NEO-IQ4_XS';
-const WORKSPACE = process.env.COMPOSITE_WORKSPACE ?? '/home/growstore/Documents/Backfill/output/.pi-stage1/workspace';
+const WORKSPACE = process.env.COMPOSITE_WORKSPACE ?? (process.cwd() + '/workspace');
 const CTX = parseInt(process.env.COMPOSITE_CTX ?? '262144', 10);
 const MAXTOK = parseInt(process.env.COMPOSITE_MAXTOK ?? '32768', 10);
 
