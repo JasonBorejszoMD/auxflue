@@ -2,9 +2,36 @@
   "name": "@auxilium/flue-pi-bridge",
   "version": "0.1.0",
   "description": "Flue-side Pi bridge: drives a Pi coding-agent RPC child process and exposes it as a Flue tool.",
-  "keywords": ["flue", "pi", "bridge", "agent"],
+  "keywords": [
+    "flue",
+    "pi",
+    "bridge",
+    "agent"
+  ],
   "license": "Apache-2.0",
   "type": "module",
-  "exports": { "./pi-bridge": "./pi-bridge.ts", "./pi-delegate": "./pi-delegate.ts" },
-  "peerDependencies": { "@flue/runtime": "*", "valibot": "*" }
+  "exports": {
+    "./pi-bridge": "./pi-bridge.ts",
+    "./pi-delegate": "./pi-delegate.ts"
+  },
+  "peerDependencies": {
+    "@flue/runtime": "*",
+    "valibot": "*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JasonBorejszoMD/auxflue.git",
+    "directory": "bridge/pi"
+  },
+  "homepage": "https://github.com/JasonBorejszoMD/auxflue/tree/main/bridge/pi#readme",
+  "bugs": {
+    "url": "https://github.com/JasonBorejszoMD/auxflue/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "*.ts",
+    "README.md"
+  ]
 }

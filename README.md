@@ -1,9 +1,32 @@
 # AuxFlue
 
-The Flue orchestration project: the base harness that creates sandboxes and spawns
-Pi / Hermes sessions inside them.
+Flue orchestration for Auxilium: the base harness that creates isolated sandboxes and
+spawns Pi and Hermes agent sessions inside them, with Flue-side bridges that speak each
+agent's native protocol.
 
-- `sandbox/` - bwrap sandbox adapter, KoboldCpp provider, composite agent.
-- `bridge/` - reserved for the Pi RPC bridge.
+## Layout
 
-Provenance: extracted from `.flue-stage1` on 2026-12-07. See PROJECT_NOTES.md.
+- `sandbox/` - the Flue harness: bwrap sandbox adapter, KoboldCpp provider, composite
+  agent and the agent profiles it runs.
+- `bridge/pi/` - `@auxilium/flue-pi-bridge`: drives a `pi --mode rpc` child over strict-LF
+  JSONL (correlation, event stream, evidence log, settle waiting, abort, orderly
+  shutdown) and exposes the `pi_delegate` Flue tool.
+- `bridge/hermes/` - `@auxilium/flue-hermes-bridge`: drives the Hermes TUI gateway over
+  JSON-RPC/WebSocket (single-use ticket, request correlation, session
+  create/submit/steer/interrupt, turn waiting) and exposes the `hermes_delegate` tool.
+
+## Design notes
+
+- No third-party runtime dependencies in either bridge; Node >= 22 supplies WebSocket.
+- The bridges never launch a model server or load a model - that remains a manual,
+  owner-directed act.
+- Framing and correlation are strict: Pi is LF-only JSONL; Hermes is JSON-RPC over
+  WebSocket with explicit handling of server-to-client requests.
+
+## Provenance
+
+Extracted 2026-12-07 from `.flue-stage1`. See `PROJECT_NOTES.md`.
+
+## License
+
+Apache-2.0 - see `LICENSE`.
