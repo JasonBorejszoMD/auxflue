@@ -13,6 +13,7 @@
  */
 
 import { execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
@@ -45,6 +46,22 @@ type Pending = {
   timer: ReturnType<typeof setTimeout>;
 };
 
+/** Result of one completed turn: the streamed reply plus its admission. */
+export interface TurnResult {
+  text: string;
+  admissionId?: string;
+  payload: Record<string, unknown>;
+}
+
+type TurnWaiter = {
+  sessionId: string;
+  admissionId?: string;
+  deltas: string[];
+  resolve: (result: TurnResult) => void;
+  reject: (reason: Error) => void;
+  timer: ReturnType<typeof setTimeout>;
+};
+
 type RpcRequest = { jsonrpc: '2.0'; id: number; method: string; params?: unknown };
 type RpcResponse = { jsonrpc: '2.0'; id: number; result?: unknown; error?: { code: number; message: string } };
 type ServerRequest = { jsonrpc: '2.0'; id: string; method: string; params?: unknown };
@@ -70,6 +87,7 @@ export class HermesBridge {
   private pending = new Map<number, Pending>();
   private readonly timeoutMs: number;
   private readyWaiters: Array<() => void> = [];
+  private turnWaiters: TurnWaiter[] = [];
   private isReady = false;
 
   constructor(private readonly options: BridgeOptions = {}) {
@@ -146,6 +164,10 @@ export class HermesBridge {
   }
 
   private dispatch(frame: Record<string, unknown>): void {
+    if (frame.method === 'event') {
+      this.handleEvent(frame.params as Record<string, unknown> | undefined);
+      return;
+    }
     if (typeof frame.id === 'string' && typeof frame.method === 'string') {
       this.handleServerRequest(frame);
       return;
@@ -200,9 +222,71 @@ export class HermesBridge {
     return result.session_id;
   }
 
-  /** Submit a user turn to a session. */
+  /** Route one gateway event to any matching turn waiter. */
+  private handleEvent(params?: Record<string, unknown>): void {
+    if (!params) return;
+    const sessionId = typeof params.session_id === 'string' ? params.session_id : undefined;
+    const type = typeof params.type === 'string' ? params.type : undefined;
+    const payload = params.payload && typeof params.payload === 'object' ? (params.payload as Record<string, unknown>) : {};
+    const admissionId = typeof params.admission_id === 'string' ? params.admission_id
+      : typeof payload.admission_id === 'string' ? payload.admission_id : undefined;
+    if (!sessionId || !type) return;
+    for (const waiter of [...this.turnWaiters]) {
+      if (waiter.sessionId !== sessionId) continue;
+      if (waiter.admissionId && admissionId && admissionId !== waiter.admissionId) continue;
+      if (type === 'message.delta') {
+        const text = payload.text;
+        if (typeof text === 'string') waiter.deltas.push(text);
+      } else if (type === 'message.complete') {
+        clearTimeout(waiter.timer);
+        this.turnWaiters = this.turnWaiters.filter((w) => w !== waiter);
+        const streamed = waiter.deltas.join('');
+        const finalText = typeof payload.text === 'string' ? payload.text : '';
+        waiter.resolve({ text: streamed || finalText, admissionId, payload });
+      }
+    }
+  }
+
+  /**
+   * Submit a turn and wait for its completion event, returning the streamed reply.
+   * The control surface stays on the Flue side: the caller gets the answer here,
+   * not through Hermes' own clients.
+   */
+  async submitAndWait(sessionId: string, text: string, options: { timeoutMs?: number } = {}): Promise<TurnResult> {
+    let waiter: TurnWaiter | undefined;
+    const done = new Promise<TurnResult>((resolve, reject) => {
+      waiter = {
+        sessionId,
+        deltas: [],
+        resolve,
+        reject,
+        timer: setTimeout(() => {
+          this.turnWaiters = this.turnWaiters.filter((w) => w !== waiter);
+          reject(new Error('hermes turn timed out waiting for message.complete'));
+        }, options.timeoutMs ?? 600_000),
+      };
+      this.turnWaiters.push(waiter);
+    });
+    try {
+      const receipt = (await this.submit(sessionId, text)) as { admission_id?: string } | undefined;
+      if (receipt?.admission_id && waiter) waiter.admissionId = receipt.admission_id;
+      return await done;
+    } catch (error) {
+      if (waiter) {
+        clearTimeout(waiter.timer);
+        this.turnWaiters = this.turnWaiters.filter((w) => w !== waiter);
+      }
+      throw error;
+    }
+  }
+
+  /** Submit a user turn to a session. The gateway requires a client-side input id. */
   async submit(sessionId: string, text: string): Promise<unknown> {
-    return this.request('prompt.submit', { session_id: sessionId, text });
+    return this.request('prompt.submit', {
+      session_id: sessionId,
+      input_id: randomUUID().replace(/-/g, ''),
+      text,
+    });
   }
 
   /** Steer the in-flight turn, or interrupt it. */
