@@ -12,13 +12,18 @@ import { spawnSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { resolvePolicy, type Profile, type SandboxPolicy } from './policy.ts';
+import { resolvePolicy, validatePolicy, type Profile, type SandboxPolicy } from './policy.ts';
 import { TokenClient } from './token-client.ts';
 
 const argv = process.argv.slice(2);
 function opt(name: string, def?: string): string | undefined {
   const i = argv.indexOf('--' + name);
   return i >= 0 ? argv[i + 1] : def;
+}
+function optAll(name: string): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < argv.length; i++) if (argv[i] === '--' + name) out.push(argv[i + 1]);
+  return out;
 }
 const sep = argv.indexOf('--');
 const cmd = sep >= 0 ? argv.slice(sep + 1) : [];
@@ -36,7 +41,19 @@ if (!socketPath || !tokenArg || !cmd.length) {
 const agentToken = tokenArg.startsWith('@') ? fs.readFileSync(tokenArg.slice(1), 'utf8').trim() : tokenArg;
 fs.mkdirSync(artifacts, { recursive: true });
 
-const policy: SandboxPolicy = resolvePolicy({ profile, tokenRef: 'agent-token' });
+const policyFile = opt('policy');
+const policy: SandboxPolicy = policyFile
+  ? validatePolicy(JSON.parse(fs.readFileSync(policyFile, 'utf8')))
+  : resolvePolicy({ profile, tokenRef: 'agent-token' });
+
+// --env KEY=VALUE or KEY=@file (the file's content becomes the value)
+const extraEnv: [string, string][] = optAll('env').map((s) => {
+  const i = s.indexOf('=');
+  const k = s.slice(0, i);
+  let v = s.slice(i + 1);
+  if (v.startsWith('@')) v = fs.readFileSync(v.slice(1), 'utf8').trim();
+  return [k, v];
+});
 
 const client = new TokenClient(socketPath, agentToken);
 const chal = await client.challenge(chunkId, taskId);
@@ -79,6 +96,7 @@ function bwrapBase(): string[] {
   a.push('--setenv', 'PATH', pathDirs.join(':'));
   a.push('--setenv', 'AUX_CHUNK_ID', chunkId);
   a.push('--setenv', 'AUX_PROFILE', policy.profile);
+  for (const [k, v] of extraEnv) a.push('--setenv', k, v);
   return a;
 }
 
