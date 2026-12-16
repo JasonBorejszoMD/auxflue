@@ -50,6 +50,44 @@ your deployment wants them.
 - Framing and correlation are strict: Pi is LF-only JSONL; Hermes is JSON-RPC over
   WebSocket with explicit handling of server-to-client requests.
 
+## Running the token authority
+
+The sandbox refuses to run a chunk without a live token check, so the first
+thing to start is the authority. It is a single dependency-free Node service:
+
+```bash
+# with Podman (build once, run anywhere)
+podman build -t auxilium-token-authority \
+  -f sandbox/deploy/Containerfile.authority sandbox/src/authority
+mkdir -p authority-data
+podman run -d --userns=keep-id --name aux-authority -v "$PWD/authority-data:/data" auxilium-token-authority
+
+# or directly with Node
+node sandbox/src/authority/token-authority.mjs serve \
+  --socket ./authority-data/token.sock --store ./authority-data/authority.json
+```
+
+Mint an agent token (the authority must be running for the socket, not for mint):
+
+```bash
+podman exec aux-authority node token-authority.mjs mint \
+  --store /data/authority.json --sub agent-1 --project demo \
+  --role coder --scopes "fs:rw:/workspace,exec:node" --ttl 3600
+# or with Node: node sandbox/src/authority/token-authority.mjs mint --store ...
+
+```
+
+Then launch a sandboxed chunk with that token and the socket path:
+
+```bash
+node sandbox/src/launcher/launch.ts --profile standard --token "<token>" \
+  --socket ./authority-data/token.sock --chunk chunk-001 --task task-001 \
+  --workspace ./ws --artifacts ./artifacts -- node /workspace/hello.mjs
+```
+
+Revocation is immediate at the authority: `revoke --id <token-id>`,
+`expire-all`, or `update --status held`. The next chunk check is denied.
+
 ## Testing and model qualification
 
 - Bridge tests: `bridge/pi/test/` holds two Pi bridge suites - a smoke test
