@@ -24,21 +24,30 @@ const entries = [];
 for (const suite of fs.readdirSync(root).sort()) {
   const suiteDir = path.join(root, suite);
   if (!fs.statSync(suiteDir).isDirectory()) continue;
-  for (const caseName of fs.readdirSync(suiteDir).sort()) {
-    if (caseName === '_flue-native') continue;
-    const caseDir = path.join(suiteDir, caseName);
-    if (!fs.statSync(caseDir).isDirectory()) continue;
-    const hasEnv = fs.existsSync(path.join(caseDir, 'environment'));
-    const taskDir = path.join(caseDir, 'task');
-    if (!hasEnv && !fs.existsSync(taskDir)) continue;
+  const cases = [];
+  (function walk(dir, depth) {
+    if (depth > 3) return;
+    for (const name of fs.readdirSync(dir).sort()) {
+      if (name === '_flue-native' || name.startsWith('.')) continue;
+      const full = path.join(dir, name);
+      if (!fs.statSync(full).isDirectory()) continue;
+      if (fs.existsSync(path.join(full, 'environment')) || fs.existsSync(path.join(full, 'task'))) {
+        cases.push({ name: path.relative(suiteDir, full), dir: full });
+      } else {
+        walk(full, depth + 1);
+      }
+    }
+  })(suiteDir, 0);
+  for (const c of cases) {
+    const taskDir = path.join(c.dir, 'task');
     let gate = null;
     if (fs.existsSync(taskDir)) {
       const v = fs.readdirSync(taskDir).find((f) => /verify/i.test(f));
       if (v) gate = path.join(taskDir, v);
     }
     entries.push({
-      chunk_id: suite + '/' + caseName,
-      suite, case: caseName, dir: caseDir, gate,
+      chunk_id: suite + '/' + c.name,
+      suite, case: c.name, dir: c.dir, gate,
       posture: POSTURE[suite] ?? 'standard',
       languages: ['typescript', 'javascript', 'python', 'shell'],
     });
