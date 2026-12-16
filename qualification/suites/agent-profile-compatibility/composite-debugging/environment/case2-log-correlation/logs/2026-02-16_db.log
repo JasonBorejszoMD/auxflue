@@ -1,0 +1,33 @@
+2026-02-16 00:31:12 INFO [db] connection acquired
+2026-02-16 02:36:37 INFO [db] request served
+2026-02-16 02:45:17 INFO [db] health check ok
+2026-02-16 03:36:31 INFO [db] connection acquired
+2026-02-16 03:36:41 INFO [db] request served
+2026-02-16 05:27:35 INFO [db] health check ok
+2026-02-16 05:39:00 DEBUG [db] span emitted
+2026-02-16 07:37:16 WARNING [db] slow query
+2026-02-16 08:13:08 INFO [db] health check ok
+2026-02-16 09:06:21 DEBUG [db] config reloaded
+2026-02-16 09:13:33 DEBUG [db] cache lookup
+2026-02-16 09:47:41 INFO [db] connection acquired
+2026-02-16 10:10:42 INFO [db] request served
+2026-02-16 10:53:41 WARNING [db] slow query
+2026-02-16 11:04:39 INFO [db] job completed
+2026-02-16 11:07:29 INFO [db] health check ok
+2026-02-16 11:10:01 WARNING [db] slow query
+2026-02-16 11:52:17 INFO [db] health check ok
+2026-02-16 11:54:47 INFO [db] job completed
+2026-02-16 12:10:58 INFO [db] connection acquired
+2026-02-16 12:20:58 ERROR [db] upstream 502
+2026-02-16 14:02:08 DEBUG [db] config reloaded
+2026-02-16 14:15:51 INFO [db] connection acquired
+2026-02-16 16:24:44 INFO [db] health check ok
+2026-02-16 17:24:59 INFO [db] request served
+2026-02-16 17:32:59 INFO [db] health check ok
+2026-02-16 17:41:08 INFO [db] connection acquired
+2026-02-16 18:22:34 INFO [db] job completed
+2026-02-16 20:14:10 INFO [db] connection acquired
+2026-02-16 20:30:41 WARNING [db] slow query
+2026-02-16 22:10:47 INFO [db] health check ok
+2026-02-16 22:15:42 INFO [db] job completed
+2026-02-16 23:14:35 INFO [db] health check ok

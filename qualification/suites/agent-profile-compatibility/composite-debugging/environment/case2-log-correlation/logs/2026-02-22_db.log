@@ -1,0 +1,30 @@
+2026-02-22 00:27:00 DEBUG [db] cache lookup
+2026-02-22 00:39:42 INFO [db] job completed
+2026-02-22 01:45:33 DEBUG [db] config reloaded
+2026-02-22 02:31:13 INFO [db] request served
+2026-02-22 02:57:59 INFO [db] connection acquired
+2026-02-22 04:04:10 INFO [db] connection acquired
+2026-02-22 05:44:32 INFO [db] connection acquired
+2026-02-22 06:15:43 INFO [db] health check ok
+2026-02-22 08:52:04 WARNING [db] retry scheduled
+2026-02-22 08:55:22 INFO [db] job completed
+2026-02-22 09:25:58 INFO [db] job completed
+2026-02-22 09:39:05 DEBUG [db] span emitted
+2026-02-22 10:19:27 WARNING [db] retry scheduled
+2026-02-22 11:40:41 INFO [db] job completed
+2026-02-22 11:51:07 ERROR [db] disk write retry
+2026-02-22 12:55:40 INFO [db] connection acquired
+2026-02-22 14:58:48 INFO [db] job completed
+2026-02-22 15:33:43 WARNING [db] pool high water mark
+2026-02-22 17:32:14 INFO [db] health check ok
+2026-02-22 17:37:45 WARNING [db] retry scheduled
+2026-02-22 18:22:12 WARNING [db] retry scheduled
+2026-02-22 19:25:48 WARNING [db] pool high water mark
+2026-02-22 20:21:12 INFO [db] request served
+2026-02-22 20:24:57 ERROR [db] upstream 502
+2026-02-22 21:33:45 INFO [db] job completed
+2026-02-22 22:04:18 INFO [db] health check ok
+2026-02-22 22:40:00 INFO [db] health check ok
+2026-02-22 23:12:43 INFO [db] health check ok
+2026-02-22 23:13:04 INFO [db] request served
+2026-02-22 23:26:35 ERROR [db] upstream 502

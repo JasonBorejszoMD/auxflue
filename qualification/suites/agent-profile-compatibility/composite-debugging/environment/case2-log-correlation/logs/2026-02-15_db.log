@@ -1,0 +1,32 @@
+2026-02-15 00:04:58 INFO [db] request served
+2026-02-15 01:03:41 INFO [db] connection acquired
+2026-02-15 01:17:53 INFO [db] connection acquired
+2026-02-15 01:49:05 DEBUG [db] config reloaded
+2026-02-15 02:55:01 INFO [db] connection acquired
+2026-02-15 03:22:56 INFO [db] connection acquired
+2026-02-15 03:25:13 INFO [db] job completed
+2026-02-15 04:28:57 INFO [db] health check ok
+2026-02-15 04:34:16 INFO [db] connection acquired
+2026-02-15 05:05:09 INFO [db] job completed
+2026-02-15 05:42:58 INFO [db] request served
+2026-02-15 05:56:03 INFO [db] request served
+2026-02-15 05:57:53 INFO [db] connection acquired
+2026-02-15 06:27:04 INFO [db] connection acquired
+2026-02-15 08:03:01 INFO [db] health check ok
+2026-02-15 11:06:24 INFO [db] connection acquired
+2026-02-15 11:28:19 INFO [db] job completed
+2026-02-15 11:43:41 INFO [db] connection acquired
+2026-02-15 12:35:17 INFO [db] health check ok
+2026-02-15 12:40:49 INFO [db] job completed
+2026-02-15 13:02:19 INFO [db] job completed
+2026-02-15 13:59:58 INFO [db] connection acquired
+2026-02-15 14:15:58 DEBUG [db] cache lookup
+2026-02-15 14:26:35 INFO [db] health check ok
+2026-02-15 15:28:31 WARNING [db] retry scheduled
+2026-02-15 16:19:06 INFO [db] request served
+2026-02-15 16:46:14 WARNING [db] pool high water mark
+2026-02-15 17:51:32 DEBUG [db] span emitted
+2026-02-15 17:52:29 INFO [db] health check ok
+2026-02-15 21:49:28 DEBUG [db] cache lookup
+2026-02-15 23:31:05 DEBUG [db] config reloaded
+2026-02-15 23:34:55 INFO [db] health check ok

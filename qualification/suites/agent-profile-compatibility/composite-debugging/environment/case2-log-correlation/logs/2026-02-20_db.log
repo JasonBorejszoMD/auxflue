@@ -1,0 +1,34 @@
+2026-02-20 00:57:40 INFO [db] health check ok
+2026-02-20 01:37:24 DEBUG [db] config reloaded
+2026-02-20 02:04:24 INFO [db] request served
+2026-02-20 02:06:23 DEBUG [db] cache lookup
+2026-02-20 02:34:32 DEBUG [db] cache lookup
+2026-02-20 02:46:00 INFO [db] job completed
+2026-02-20 03:13:24 INFO [db] connection acquired
+2026-02-20 03:37:15 DEBUG [db] config reloaded
+2026-02-20 06:49:44 INFO [db] request served
+2026-02-20 06:55:06 DEBUG [db] config reloaded
+2026-02-20 07:40:39 INFO [db] connection acquired
+2026-02-20 07:59:48 INFO [db] health check ok
+2026-02-20 08:03:26 INFO [db] connection acquired
+2026-02-20 08:32:58 ERROR [db] upstream 502
+2026-02-20 09:03:39 INFO [db] connection acquired
+2026-02-20 09:22:30 WARNING [db] slow query
+2026-02-20 09:30:15 INFO [db] health check ok
+2026-02-20 09:54:12 INFO [db] connection acquired
+2026-02-20 10:28:41 INFO [db] request served
+2026-02-20 11:25:15 ERROR [db] disk write retry
+2026-02-20 12:17:37 DEBUG [db] span emitted
+2026-02-20 12:18:21 INFO [db] request served
+2026-02-20 13:27:29 INFO [db] job completed
+2026-02-20 13:46:10 INFO [db] job completed
+2026-02-20 14:10:35 INFO [db] health check ok
+2026-02-20 15:29:07 DEBUG [db] config reloaded
+2026-02-20 15:44:27 INFO [db] health check ok
+2026-02-20 15:58:39 INFO [db] request served
+2026-02-20 16:51:52 INFO [db] health check ok
+2026-02-20 17:00:34 INFO [db] request served
+2026-02-20 18:29:19 INFO [db] connection acquired
+2026-02-20 18:48:33 INFO [db] job completed
+2026-02-20 20:44:34 DEBUG [db] span emitted
+2026-02-20 21:28:31 INFO [db] connection acquired

@@ -1,0 +1,33 @@
+2026-02-13 00:00:57 DEBUG [api] span emitted
+2026-02-13 00:42:28 WARNING [api] pool high water mark
+2026-02-13 00:48:52 INFO [api] request served
+2026-02-13 01:50:45 DEBUG [api] config reloaded
+2026-02-13 01:59:55 ERROR [api] disk write retry
+2026-02-13 02:54:11 INFO [api] health check ok
+2026-02-13 03:53:45 INFO [api] request served
+2026-02-13 05:37:20 INFO [api] health check ok
+2026-02-13 05:46:13 INFO [api] health check ok
+2026-02-13 06:59:54 INFO [api] connection acquired
+2026-02-13 08:04:57 ERROR [api] disk write retry
+2026-02-13 08:07:20 INFO [api] connection acquired
+2026-02-13 08:09:04 INFO [api] job completed
+2026-02-13 08:09:59 INFO [api] job completed
+2026-02-13 09:38:11 WARNING [api] slow query
+2026-02-13 10:24:09 INFO [api] job completed
+2026-02-13 10:29:02 INFO [api] health check ok
+2026-02-13 11:25:56 WARNING [api] retry scheduled
+2026-02-13 11:33:53 INFO [api] job completed
+2026-02-13 13:35:43 INFO [api] connection acquired
+2026-02-13 13:58:12 INFO [api] request served
+2026-02-13 14:14:12 INFO [api] connection acquired
+2026-02-13 15:10:20 INFO [api] job completed
+2026-02-13 15:29:08 INFO [api] job completed
+2026-02-13 16:04:57 INFO [api] connection acquired
+2026-02-13 17:03:22 INFO [api] connection acquired
+2026-02-13 17:51:21 WARNING [api] pool high water mark
+2026-02-13 19:38:29 INFO [api] job completed
+2026-02-13 20:27:38 INFO [api] health check ok
+2026-02-13 21:22:13 INFO [api] request served
+2026-02-13 22:17:53 INFO [api] connection acquired
+2026-02-13 22:20:09 INFO [api] health check ok
+2026-02-13 22:22:52 DEBUG [api] cache lookup

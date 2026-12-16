@@ -1,0 +1,27 @@
+2026-03-15 00:11:36 INFO [api] connection acquired
+2026-03-15 01:17:20 ERROR [api] disk write retry
+2026-03-15 03:03:29 INFO [api] connection acquired
+2026-03-15 03:15:06 INFO [api] job completed
+2026-03-15 05:46:21 INFO [api] health check ok
+2026-03-15 06:18:06 INFO [api] connection acquired
+2026-03-15 06:20:06 DEBUG [api] cache lookup
+2026-03-15 06:36:11 INFO [api] job completed
+2026-03-15 07:04:23 INFO [api] request served
+2026-03-15 07:44:51 INFO [api] request served
+2026-03-15 09:14:09 ERROR [api] 500 upstream timeout calling db
+2026-03-15 09:14:12 WARNING [api] retry budget exceeded for /invoices
+2026-03-15 10:38:25 DEBUG [api] config reloaded
+2026-03-15 10:46:42 INFO [api] job completed
+2026-03-15 11:37:39 WARNING [api] pool high water mark
+2026-03-15 11:47:21 INFO [api] request served
+2026-03-15 12:14:09 INFO [api] request served
+2026-03-15 13:12:52 INFO [api] job completed
+2026-03-15 14:01:29 INFO [api] health check ok
+2026-03-15 14:59:25 INFO [api] job completed
+2026-03-15 16:26:13 DEBUG [api] span emitted
+2026-03-15 17:20:51 INFO [api] health check ok
+2026-03-15 17:33:36 INFO [api] job completed
+2026-03-15 19:05:13 INFO [api] health check ok
+2026-03-15 20:05:08 INFO [api] job completed
+2026-03-15 21:58:33 INFO [api] request served
+2026-03-15 22:18:06 WARNING [api] pool high water mark

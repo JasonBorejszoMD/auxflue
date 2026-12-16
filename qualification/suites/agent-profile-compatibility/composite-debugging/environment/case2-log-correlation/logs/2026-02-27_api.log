@@ -1,0 +1,38 @@
+2026-02-27 00:18:20 INFO [api] request served
+2026-02-27 00:51:51 INFO [api] request served
+2026-02-27 01:33:21 ERROR [api] upstream 502
+2026-02-27 02:44:59 INFO [api] job completed
+2026-02-27 03:30:54 INFO [api] connection acquired
+2026-02-27 04:03:21 INFO [api] health check ok
+2026-02-27 04:26:11 WARNING [api] retry scheduled
+2026-02-27 06:42:11 ERROR [api] disk write retry
+2026-02-27 06:56:35 INFO [api] health check ok
+2026-02-27 07:59:24 INFO [api] health check ok
+2026-02-27 08:21:53 INFO [api] connection acquired
+2026-02-27 09:01:38 WARNING [api] pool high water mark
+2026-02-27 09:04:55 INFO [api] request served
+2026-02-27 10:36:31 INFO [api] health check ok
+2026-02-27 11:17:49 INFO [api] health check ok
+2026-02-27 11:18:43 DEBUG [api] config reloaded
+2026-02-27 12:55:21 DEBUG [api] cache lookup
+2026-02-27 13:04:07 INFO [api] connection acquired
+2026-02-27 13:06:13 INFO [api] job completed
+2026-02-27 14:07:01 INFO [api] connection acquired
+2026-02-27 14:14:08 INFO [api] connection acquired
+2026-02-27 14:38:33 INFO [api] request served
+2026-02-27 15:35:40 INFO [api] connection acquired
+2026-02-27 15:37:36 DEBUG [api] span emitted
+2026-02-27 15:51:37 DEBUG [api] span emitted
+2026-02-27 15:58:48 INFO [api] connection acquired
+2026-02-27 17:19:47 WARNING [api] pool high water mark
+2026-02-27 17:52:42 WARNING [api] pool high water mark
+2026-02-27 19:10:22 INFO [api] connection acquired
+2026-02-27 19:13:06 DEBUG [api] cache lookup
+2026-02-27 19:19:07 INFO [api] job completed
+2026-02-27 19:43:56 INFO [api] health check ok
+2026-02-27 20:34:16 INFO [api] health check ok
+2026-02-27 21:25:29 INFO [api] connection acquired
+2026-02-27 22:22:58 WARNING [api] pool high water mark
+2026-02-27 22:49:36 INFO [api] request served
+2026-02-27 23:17:54 INFO [api] job completed
+2026-02-27 23:30:17 INFO [api] job completed

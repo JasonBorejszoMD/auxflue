@@ -1,0 +1,30 @@
+2026-03-04 00:15:23 INFO [db] job completed
+2026-03-04 00:22:32 INFO [db] job completed
+2026-03-04 01:56:04 WARNING [db] pool high water mark
+2026-03-04 02:36:20 INFO [db] request served
+2026-03-04 02:56:35 INFO [db] health check ok
+2026-03-04 02:57:11 INFO [db] job completed
+2026-03-04 08:18:22 INFO [db] request served
+2026-03-04 09:06:24 INFO [db] job completed
+2026-03-04 09:13:25 DEBUG [db] span emitted
+2026-03-04 10:14:40 ERROR [db] query failed
+2026-03-04 10:23:29 INFO [db] job completed
+2026-03-04 10:40:25 INFO [db] job completed
+2026-03-04 11:08:52 INFO [db] request served
+2026-03-04 11:40:03 INFO [db] health check ok
+2026-03-04 11:42:05 DEBUG [db] span emitted
+2026-03-04 12:28:39 ERROR [db] disk write retry
+2026-03-04 13:05:29 INFO [db] request served
+2026-03-04 14:19:03 INFO [db] job completed
+2026-03-04 16:02:36 INFO [db] connection acquired
+2026-03-04 16:23:12 INFO [db] job completed
+2026-03-04 16:41:17 INFO [db] request served
+2026-03-04 17:03:10 INFO [db] connection acquired
+2026-03-04 17:09:08 WARNING [db] slow query
+2026-03-04 18:20:36 INFO [db] request served
+2026-03-04 18:59:45 INFO [db] connection acquired
+2026-03-04 19:33:18 INFO [db] health check ok
+2026-03-04 20:38:25 INFO [db] health check ok
+2026-03-04 20:41:56 ERROR [db] disk write retry
+2026-03-04 21:31:08 INFO [db] job completed
+2026-03-04 21:37:19 DEBUG [db] span emitted

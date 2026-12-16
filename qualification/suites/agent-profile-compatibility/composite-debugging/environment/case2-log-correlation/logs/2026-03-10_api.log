@@ -1,0 +1,32 @@
+2026-03-10 00:23:33 INFO [api] job completed
+2026-03-10 00:26:32 INFO [api] job completed
+2026-03-10 00:53:26 ERROR [api] upstream 502
+2026-03-10 01:27:24 INFO [api] health check ok
+2026-03-10 05:03:51 INFO [api] health check ok
+2026-03-10 06:38:13 WARNING [api] pool high water mark
+2026-03-10 09:13:01 INFO [api] health check ok
+2026-03-10 09:27:25 ERROR [api] disk write retry
+2026-03-10 09:47:15 INFO [api] health check ok
+2026-03-10 10:45:46 INFO [api] connection acquired
+2026-03-10 12:05:15 DEBUG [api] cache lookup
+2026-03-10 13:44:31 DEBUG [api] cache lookup
+2026-03-10 13:50:52 INFO [api] connection acquired
+2026-03-10 13:54:28 ERROR [api] query failed
+2026-03-10 14:13:01 INFO [api] connection acquired
+2026-03-10 14:52:06 INFO [api] request served
+2026-03-10 15:18:32 WARNING [api] pool high water mark
+2026-03-10 16:05:57 DEBUG [api] cache lookup
+2026-03-10 16:18:34 INFO [api] health check ok
+2026-03-10 17:08:10 WARNING [api] slow query
+2026-03-10 17:16:36 INFO [api] health check ok
+2026-03-10 17:45:12 INFO [api] health check ok
+2026-03-10 18:41:34 INFO [api] request served
+2026-03-10 18:52:19 INFO [api] job completed
+2026-03-10 18:59:33 ERROR [api] upstream 502
+2026-03-10 19:44:20 DEBUG [api] config reloaded
+2026-03-10 20:19:38 DEBUG [api] cache lookup
+2026-03-10 20:29:53 INFO [api] request served
+2026-03-10 20:53:23 INFO [api] job completed
+2026-03-10 21:14:26 INFO [api] request served
+2026-03-10 21:35:23 INFO [api] connection acquired
+2026-03-10 21:48:08 INFO [api] health check ok

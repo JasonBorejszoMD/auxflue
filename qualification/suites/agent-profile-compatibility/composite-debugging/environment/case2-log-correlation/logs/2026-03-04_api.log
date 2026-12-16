@@ -1,0 +1,36 @@
+2026-03-04 01:04:00 INFO [api] connection acquired
+2026-03-04 01:22:30 INFO [api] health check ok
+2026-03-04 02:31:12 DEBUG [api] config reloaded
+2026-03-04 03:53:40 INFO [api] health check ok
+2026-03-04 04:07:01 INFO [api] connection acquired
+2026-03-04 04:19:33 INFO [api] job completed
+2026-03-04 04:34:41 INFO [api] request served
+2026-03-04 04:50:58 DEBUG [api] span emitted
+2026-03-04 06:36:46 INFO [api] request served
+2026-03-04 06:46:03 INFO [api] health check ok
+2026-03-04 06:55:04 INFO [api] job completed
+2026-03-04 07:03:47 INFO [api] health check ok
+2026-03-04 09:41:45 INFO [api] connection acquired
+2026-03-04 09:55:37 INFO [api] job completed
+2026-03-04 10:03:04 DEBUG [api] config reloaded
+2026-03-04 10:04:14 INFO [api] health check ok
+2026-03-04 10:15:59 INFO [api] job completed
+2026-03-04 10:21:11 INFO [api] job completed
+2026-03-04 10:50:50 INFO [api] connection acquired
+2026-03-04 12:25:08 INFO [api] job completed
+2026-03-04 13:15:57 WARNING [api] slow query
+2026-03-04 13:41:29 DEBUG [api] config reloaded
+2026-03-04 13:55:50 INFO [api] request served
+2026-03-04 15:02:27 ERROR [api] query failed
+2026-03-04 15:09:03 INFO [api] connection acquired
+2026-03-04 15:35:14 INFO [api] health check ok
+2026-03-04 15:55:05 INFO [api] connection acquired
+2026-03-04 16:04:58 ERROR [api] upstream 502
+2026-03-04 19:58:35 INFO [api] health check ok
+2026-03-04 20:13:28 INFO [api] connection acquired
+2026-03-04 20:22:25 DEBUG [api] cache lookup
+2026-03-04 21:13:31 ERROR [api] disk write retry
+2026-03-04 21:13:40 INFO [api] job completed
+2026-03-04 22:14:24 INFO [api] request served
+2026-03-04 23:11:26 ERROR [api] query failed
+2026-03-04 23:17:45 WARNING [api] retry scheduled

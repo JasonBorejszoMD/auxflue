@@ -1,0 +1,30 @@
+2026-03-06 00:40:48 DEBUG [db] config reloaded
+2026-03-06 01:04:07 INFO [db] request served
+2026-03-06 01:26:14 INFO [db] health check ok
+2026-03-06 01:57:43 INFO [db] connection acquired
+2026-03-06 03:45:09 WARNING [db] slow query
+2026-03-06 03:56:02 INFO [db] job completed
+2026-03-06 04:09:47 INFO [db] connection acquired
+2026-03-06 05:18:14 INFO [db] health check ok
+2026-03-06 05:29:17 INFO [db] connection acquired
+2026-03-06 06:06:28 INFO [db] request served
+2026-03-06 06:10:25 INFO [db] health check ok
+2026-03-06 06:23:50 INFO [db] health check ok
+2026-03-06 09:28:08 INFO [db] connection acquired
+2026-03-06 09:31:24 INFO [db] connection acquired
+2026-03-06 09:39:22 INFO [db] connection acquired
+2026-03-06 12:04:27 DEBUG [db] span emitted
+2026-03-06 12:32:50 INFO [db] job completed
+2026-03-06 12:41:55 INFO [db] health check ok
+2026-03-06 12:44:16 INFO [db] job completed
+2026-03-06 13:57:56 WARNING [db] slow query
+2026-03-06 14:14:30 INFO [db] request served
+2026-03-06 15:20:18 INFO [db] job completed
+2026-03-06 16:30:25 INFO [db] request served
+2026-03-06 16:38:55 INFO [db] job completed
+2026-03-06 17:51:19 INFO [db] connection acquired
+2026-03-06 19:46:23 INFO [db] request served
+2026-03-06 20:19:29 INFO [db] health check ok
+2026-03-06 20:47:01 INFO [db] job completed
+2026-03-06 22:07:38 DEBUG [db] cache lookup
+2026-03-06 22:36:11 INFO [db] connection acquired

@@ -1,0 +1,39 @@
+2026-03-10 00:13:59 WARNING [db] retry scheduled
+2026-03-10 00:17:22 INFO [db] connection acquired
+2026-03-10 00:36:22 WARNING [db] retry scheduled
+2026-03-10 01:04:44 INFO [db] health check ok
+2026-03-10 01:06:51 DEBUG [db] cache lookup
+2026-03-10 01:13:57 INFO [db] connection acquired
+2026-03-10 01:19:01 ERROR [db] disk write retry
+2026-03-10 02:03:48 INFO [db] job completed
+2026-03-10 02:22:26 INFO [db] job completed
+2026-03-10 02:43:50 INFO [db] health check ok
+2026-03-10 03:00:35 DEBUG [db] config reloaded
+2026-03-10 03:36:16 INFO [db] job completed
+2026-03-10 04:07:54 INFO [db] request served
+2026-03-10 04:36:54 INFO [db] connection acquired
+2026-03-10 04:50:01 INFO [db] request served
+2026-03-10 07:07:40 DEBUG [db] cache lookup
+2026-03-10 07:36:44 DEBUG [db] config reloaded
+2026-03-10 08:41:37 INFO [db] request served
+2026-03-10 08:42:07 INFO [db] job completed
+2026-03-10 08:59:31 WARNING [db] slow query
+2026-03-10 11:01:33 INFO [db] health check ok
+2026-03-10 11:43:46 DEBUG [db] cache lookup
+2026-03-10 12:29:01 INFO [db] health check ok
+2026-03-10 12:36:06 INFO [db] job completed
+2026-03-10 12:37:11 INFO [db] job completed
+2026-03-10 13:10:12 INFO [db] connection acquired
+2026-03-10 13:44:24 DEBUG [db] cache lookup
+2026-03-10 13:52:41 INFO [db] job completed
+2026-03-10 14:09:56 INFO [db] request served
+2026-03-10 14:13:53 INFO [db] job completed
+2026-03-10 14:35:41 DEBUG [db] span emitted
+2026-03-10 15:12:01 INFO [db] health check ok
+2026-03-10 15:50:28 INFO [db] request served
+2026-03-10 16:27:02 WARNING [db] retry scheduled
+2026-03-10 16:39:48 DEBUG [db] cache lookup
+2026-03-10 16:52:16 INFO [db] job completed
+2026-03-10 18:27:25 INFO [db] request served
+2026-03-10 22:34:03 INFO [db] request served
+2026-03-10 23:14:29 DEBUG [db] span emitted

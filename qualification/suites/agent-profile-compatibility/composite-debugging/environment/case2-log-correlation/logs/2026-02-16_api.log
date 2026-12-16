@@ -1,0 +1,37 @@
+2026-02-16 00:48:52 INFO [api] request served
+2026-02-16 00:54:27 WARNING [api] slow query
+2026-02-16 01:07:02 INFO [api] request served
+2026-02-16 02:42:09 WARNING [api] retry scheduled
+2026-02-16 03:02:02 INFO [api] request served
+2026-02-16 03:08:49 INFO [api] connection acquired
+2026-02-16 03:10:28 INFO [api] connection acquired
+2026-02-16 03:33:13 INFO [api] job completed
+2026-02-16 06:02:33 INFO [api] request served
+2026-02-16 06:51:05 WARNING [api] slow query
+2026-02-16 07:12:34 INFO [api] connection acquired
+2026-02-16 07:24:36 ERROR [api] query failed
+2026-02-16 08:23:33 DEBUG [api] config reloaded
+2026-02-16 09:35:37 INFO [api] job completed
+2026-02-16 10:13:54 WARNING [api] slow query
+2026-02-16 10:17:50 INFO [api] job completed
+2026-02-16 11:06:16 DEBUG [api] span emitted
+2026-02-16 11:08:51 INFO [api] job completed
+2026-02-16 11:53:26 DEBUG [api] cache lookup
+2026-02-16 11:57:50 DEBUG [api] config reloaded
+2026-02-16 14:13:15 INFO [api] connection acquired
+2026-02-16 14:25:22 INFO [api] request served
+2026-02-16 16:40:50 INFO [api] connection acquired
+2026-02-16 17:52:35 WARNING [api] pool high water mark
+2026-02-16 17:58:28 DEBUG [api] cache lookup
+2026-02-16 18:13:14 ERROR [api] query failed
+2026-02-16 18:27:12 INFO [api] connection acquired
+2026-02-16 18:35:26 INFO [api] health check ok
+2026-02-16 18:38:55 INFO [api] request served
+2026-02-16 19:11:47 WARNING [api] slow query
+2026-02-16 19:20:52 INFO [api] health check ok
+2026-02-16 20:36:52 INFO [api] job completed
+2026-02-16 20:37:11 WARNING [api] retry scheduled
+2026-02-16 21:56:58 INFO [api] connection acquired
+2026-02-16 22:18:35 INFO [api] job completed
+2026-02-16 23:28:35 INFO [api] request served
+2026-02-16 23:53:34 DEBUG [api] span emitted
