@@ -5,6 +5,8 @@
 
 # AuxFlue
 
+*We create the world that developers play in.*
+
 Flue orchestration for Auxilium: the base harness that creates isolated sandboxes and
 spawns Pi and Hermes agent sessions inside them, with Flue-side bridges that speak each
 agent's native protocol.
