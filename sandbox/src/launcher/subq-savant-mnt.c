@@ -31,8 +31,16 @@
 #include <sys/types.h>
 #include <sys/un.h>
 #include <sys/wait.h>
+#include <sys/prctl.h>
+#include <linux/filter.h>
+#include <linux/seccomp.h>
+#include <linux/landlock.h>
+#include <stddef.h>
 
 static void die(const char *m) { perror(m); exit(1); }
+
+static const char *extra_rw[64];
+static int extra_rw_n = 0;
 
 static void mkdir_p(const char *p) {
   char buf[512]; snprintf(buf, sizeof buf, "%s", p);
@@ -144,6 +152,75 @@ static void apply_cgroups(const char *mem_max, const char *pids_max, const char 
 #undef SETCG
 }
 
+/* Deny the syscalls a sandboxed process never legitimately needs after the
+ * sandbox is built: namespace/mount manipulation, tracing, module loading,
+ * kernel attacks. Unknown syscall numbers are harmless to include. */
+static void apply_seccomp(void) {
+#if defined(__x86_64__)
+  const int denied[] = {
+    __NR_mount, __NR_umount2, __NR_pivot_root, __NR_chroot,
+    __NR_unshare, __NR_setns, __NR_ptrace,
+    __NR_init_module, __NR_finit_module, __NR_delete_module, __NR_kexec_load,
+    __NR_reboot, __NR_swapon, __NR_swapoff, __NR_acct,
+    __NR_settimeofday, __NR_clock_settime, __NR_syslog,
+    __NR_userfaultfd, __NR_bpf, __NR_perf_event_open,
+    __NR_open_by_handle_at, __NR_name_to_handle_at,
+  };
+  const int n = (int)(sizeof denied / sizeof *denied);
+  struct sock_filter *f = calloc(2 + n * 2 + 1, sizeof *f);
+  int k = 0;
+  f[k++] = (struct sock_filter)BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr));
+  for (int i = 0; i < n; i++) {
+    f[k++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, denied[i], 0, 1);
+    f[k++] = (struct sock_filter)BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA));
+  }
+  f[k++] = (struct sock_filter)BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW);
+  struct sock_fprog prog = { .len = (unsigned short)k, .filter = f };
+  if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0) die("no_new_privs");
+  if (prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &prog) != 0) die("seccomp");
+  free(f);
+#endif
+}
+
+/* Landlock: allow writes only where the chunk legitimately writes.
+ * Complements seccomp - even a mount trick could not write outside these. */
+static void apply_landlock(void) {
+#if defined(SYS_landlock_create_ruleset)
+  int abi = syscall(SYS_landlock_create_ruleset, NULL, 0, LANDLOCK_CREATE_RULESET_VERSION);
+  if (abi < 1) { fprintf(stderr, "subq-savant-mnt: landlock unavailable\n"); return; }
+  __u64 access =
+    LANDLOCK_ACCESS_FS_WRITE_FILE | LANDLOCK_ACCESS_FS_REMOVE_DIR | LANDLOCK_ACCESS_FS_REMOVE_FILE |
+    LANDLOCK_ACCESS_FS_MAKE_CHAR | LANDLOCK_ACCESS_FS_MAKE_DIR | LANDLOCK_ACCESS_FS_MAKE_REG |
+    LANDLOCK_ACCESS_FS_MAKE_SOCK | LANDLOCK_ACCESS_FS_MAKE_FIFO | LANDLOCK_ACCESS_FS_MAKE_BLOCK |
+    LANDLOCK_ACCESS_FS_MAKE_SYM;
+#ifdef LANDLOCK_ACCESS_FS_REFER
+  if (abi >= 2) access |= LANDLOCK_ACCESS_FS_REFER;
+#endif
+#ifdef LANDLOCK_ACCESS_FS_TRUNCATE
+  if (abi >= 3) access |= LANDLOCK_ACCESS_FS_TRUNCATE;
+#endif
+  struct landlock_ruleset_attr attr = { .handled_access_fs = access };
+  int fd = syscall(SYS_landlock_create_ruleset, &attr, sizeof attr, 0);
+  if (fd < 0) { fprintf(stderr, "subq-savant-mnt: landlock ruleset: %s\n", strerror(errno)); return; }
+  const char *base_allowed[] = { "/workspace", "/tmp", "/dev", "/run/auxilium" };
+  const char *allowed[80];
+  int na = 0;
+  for (size_t i = 0; i < sizeof base_allowed / sizeof *base_allowed; i++) allowed[na++] = base_allowed[i];
+  for (int i = 0; i < extra_rw_n && na < 80; i++) allowed[na++] = extra_rw[i];
+  for (int i = 0; i < na; i++) {
+    int pfd = open(allowed[i], O_PATH | O_CLOEXEC);
+    if (pfd < 0) continue;
+    struct landlock_path_beneath_attr pb = { .allowed_access = access, .parent_fd = pfd };
+    if (syscall(SYS_landlock_add_rule, fd, LANDLOCK_RULE_PATH_BENEATH, &pb, 0) != 0)
+      fprintf(stderr, "subq-savant-mnt: landlock add %s: %s\n", allowed[i], strerror(errno));
+    close(pfd);
+  }
+  if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0) die("no_new_privs");
+  if (syscall(SYS_landlock_restrict_self, fd, 0) != 0) die("landlock restrict");
+  close(fd);
+#endif
+}
+
 struct mop { int kind; const char *src, *dst; }; /* 0 ro-bind, 1 bind, 2 tmpfs */
 
 int main(int argc, char **argv) {
@@ -157,7 +234,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--unshare-net")) unshare_net = 1;
     else if (!strcmp(argv[i], "--share-net")) unshare_net = 0;
     else if (!strcmp(argv[i], "--ro-bind")) { mounts[nm].kind = 0; mounts[nm].src = argv[++i]; mounts[nm].dst = argv[++i]; nm++; }
-    else if (!strcmp(argv[i], "--bind")) { mounts[nm].kind = 1; mounts[nm].src = argv[++i]; mounts[nm].dst = argv[++i]; nm++; }
+    else if (!strcmp(argv[i], "--bind")) { mounts[nm].kind = 1; mounts[nm].src = argv[++i]; mounts[nm].dst = argv[++i]; if (extra_rw_n < 64) extra_rw[extra_rw_n++] = mounts[nm].dst; nm++; }
     else if (!strcmp(argv[i], "--tmpfs")) { mounts[nm].kind = 2; mounts[nm].src = NULL; mounts[nm].dst = argv[++i]; nm++; }
     else if (!strcmp(argv[i], "--chdir")) chdir_to = argv[++i];
     else if (!strcmp(argv[i], "--env")) envs[ne++] = argv[++i];
@@ -254,6 +331,8 @@ int main(int argc, char **argv) {
     free(kv);
   }
   if (chdir_to && chdir(chdir_to) != 0) die("chdir");
+  apply_landlock();
+  apply_seccomp();
   execvp(cmd[0], cmd);
   die("execvp");
 }

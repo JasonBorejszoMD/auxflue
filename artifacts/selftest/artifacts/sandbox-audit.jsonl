@@ -1,3 +1,3 @@
-{"ts":"2026-12-16T20:53:37.075Z","event":"launch","chunkId":"chunk-001","taskId":"task-demo","profile":"standard","policyHash":"e0b76144a98f5f7cb247ed4aa3c478202d8258be7dbac9c9229ab3167768c4f2","tokenId":"tok_485701c380e0","claimVersion":1,"role":"coder","scopes":["fs:rw:/workspace","exec:node"],"startedAt":"2026-12-16T20:53:37.074Z"}
-{"ts":"2026-12-16T20:53:37.131Z","event":"probe-passed"}
-{"ts":"2026-12-16T20:53:37.174Z","event":"chunk-exit","code":0,"endedAt":"2026-12-16T20:53:37.174Z"}
+{"ts":"2026-12-16T22:03:46.145Z","event":"launch","chunkId":"chunk-001","taskId":"task-demo","profile":"standard","policyHash":"e0b76144a98f5f7cb247ed4aa3c478202d8258be7dbac9c9229ab3167768c4f2","tokenId":"tok_71680af7405b","claimVersion":1,"role":"coder","scopes":["fs:rw:/workspace","exec:node"],"startedAt":"2026-12-16T22:03:46.144Z"}
+{"ts":"2026-12-16T22:03:46.206Z","event":"probe-passed"}
+{"ts":"2026-12-16T22:03:46.249Z","event":"chunk-exit","code":0,"endedAt":"2026-12-16T22:03:46.249Z"}
