@@ -39,6 +39,7 @@ agent's native protocol.
 - All orchestration testing and model testing was done via KoboldCpp, with the
   added OpenCode GO provider and KoboldCpp's built-in engine used to load the
   offline models.
+- Vision testing was not included; vision-based tests will be added soon.
 - AuxGrade (https://github.com/JasonBorejszoMD/auxgrade) is the evidence ledger
   those runs land in. Its agent-profile-compatibility suite runs Flue-native
   agent profiles across models and the Pi and Hermes bridges to check skill and
