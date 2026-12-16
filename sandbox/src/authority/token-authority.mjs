@@ -64,15 +64,85 @@ function claimsOf(tok) {
   return { id: tok.id, sub: tok.sub, project: tok.project, role: tok.role, scopes: tok.scopes, version: tok.version, status: effectiveStatus(tok), expiresAt: tok.expiresAt };
 }
 
+// ---- rights grammar (v1|sql:RWU|fs:1=rw,2=ro,3=x|net:rest=host:port|exec:node) ----
+const SQL_OPS = 'RWUDA';
+const TRANSPORTS = ['rest', 'ssh', 'stream', 'tunnel', 'reticulum', 'websocket'];
+
+function loadPaths(storeFile) {
+  const p = path.join(path.dirname(storeFile), 'paths.json');
+  if (!fs.existsSync(p)) return { registry: {}, hash: 'none' };
+  const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+  const registry = raw.paths ?? raw;
+  const ordered = Object.fromEntries(Object.keys(registry).sort().map((k) => [k, registry[k]]));
+  const hash = crypto.createHash('sha256').update(JSON.stringify(ordered)).digest('hex').slice(0, 16);
+  return { registry, hash };
+}
+
+function parseRights(str, registry) {
+  const parts = String(str).split('|');
+  if (parts[0] !== 'v1') throw new Error('rights: unsupported version ' + parts[0]);
+  const out = { sql: '', fs: {}, net: [], exec: [] };
+  for (const sec of parts.slice(1)) {
+    const i = sec.indexOf(':');
+    const name = i < 0 ? sec : sec.slice(0, i);
+    const val = i < 0 ? '' : sec.slice(i + 1);
+    if (name === 'sql') {
+      const ops = [...new Set(val)];
+      if (ops.some((c) => !SQL_OPS.includes(c))) throw new Error('rights: unknown sql op in ' + val);
+      out.sql = ops.join('');
+    } else if (name === 'fs') {
+      for (const e of val.split(',').filter(Boolean)) {
+        const [n, mode] = e.split('=');
+        if (!(n in registry)) throw new Error('rights: path ' + n + ' is not in the registry');
+        if (!['rw', 'ro', 'x'].includes(mode)) throw new Error('rights: bad fs mode ' + mode);
+        out.fs[n] = mode;
+      }
+    } else if (name === 'net') {
+      for (const e of val.split(',').filter(Boolean)) {
+        const [tr, target] = e.split('=');
+        if (!TRANSPORTS.includes(tr)) throw new Error('rights: unknown transport ' + tr);
+        if (!target) throw new Error('rights: net entry needs a target');
+        out.net.push({ transport: tr, target });
+      }
+    } else if (name === 'exec') {
+      out.exec = val.split(',').filter(Boolean);
+    } else {
+      throw new Error('rights: unknown section ' + name);
+    }
+  }
+  return out;
+}
+
+/** Deny-by-default subset check: what the task needs vs what the token has. */
+function checkNeed(rights, need) {
+  const denials = [];
+  const rank = { x: 0, ro: 1, rw: 2 };
+  if (need.sql) for (const op of String(need.sql)) if (!rights.sql.includes(op)) denials.push('sql:' + op);
+  if (need.fs) for (const [n, mode] of Object.entries(need.fs)) {
+    const have = rights.fs[n];
+    if (!have || (rank[have] ?? 0) < (rank[mode] ?? 1)) denials.push('fs:' + n + '=' + mode);
+  }
+  if (need.net) for (const w of need.net) {
+    const ok = rights.net.some((r) => r.transport === w.transport && (r.target === w.target || r.target === '*'));
+    if (!ok) denials.push('net:' + w.transport + '=' + w.target);
+  }
+  if (need.exec) for (const x of need.exec) if (!rights.exec.includes(x)) denials.push('exec:' + x);
+  return denials;
+}
+
 function admin() {
   const store = loadStore();
   const now = () => new Date().toISOString();
   if (cmd === 'mint') {
     const id = newId();
     const ttl = Number(opt('ttl', '3600'));
+    const { registry, hash } = loadPaths(storePath);
+    const rightsString = opt('rights');
+    const rights = rightsString ? parseRights(rightsString, registry) : null;
     store.tokens[id] = {
       id, sub: opt('sub'), project: opt('project'), role: opt('role'),
       scopes: String(opt('scopes', '')).split(',').map(s => s.trim()).filter(Boolean),
+      rights, rightsString: rightsString ?? null, pathsHash: rightsString ? hash : null,
       version: 1, status: 'active', ttlSeconds: ttl,
       createdAt: now(), updatedAt: now(),
       expiresAt: new Date(Date.now() + ttl * 1000).toISOString(),
@@ -85,6 +155,12 @@ function admin() {
     const t = store.tokens[opt('id')];
     if (!t) { console.error('no such token'); process.exit(1); }
     if (opt('scopes') !== undefined) t.scopes = String(opt('scopes')).split(',').map(s => s.trim()).filter(Boolean);
+    if (opt('rights') !== undefined) {
+      const { registry, hash } = loadPaths(storePath);
+      t.rightsString = opt('rights');
+      t.rights = parseRights(t.rightsString, registry);
+      t.pathsHash = hash;
+    }
     if (opt('ttl') !== undefined) { t.ttlSeconds = Number(opt('ttl')); t.expiresAt = new Date(Date.now() + t.ttlSeconds * 1000).toISOString(); }
     if (opt('status') !== undefined) t.status = opt('status');
     t.version += 1; t.updatedAt = now();
@@ -110,6 +186,19 @@ function admin() {
     return;
   }
   if (cmd === 'show') { console.log(JSON.stringify(store.tokens[opt('id')], null, 2)); return; }
+  if (cmd === 'list') {
+    for (const t of Object.values(store.tokens)) console.log(`${t.id}  ${t.sub ?? '-'}  ${t.role ?? '-'}  ${effectiveStatus(t)}  v${t.version}  ${t.rightsString ?? '-'}`);
+    return;
+  }
+  if (cmd === 'export') {
+    const fmt = opt('format', 'csv');
+    const rows = Object.values(store.tokens).map((t) => [t.sub ?? '-', t.id, t.role ?? '-', t.rightsString ?? t.scopes.join(','), effectiveStatus(t), 'v' + t.version, t.expiresAt ?? '-']);
+    const head = ['agent', 'token_id', 'role', 'rights', 'status', 'version', 'expires'];
+    if (fmt === 'csv') { console.log(head.join(',')); for (const r of rows) console.log(r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')); }
+    else if (fmt === 'md') { console.log('| ' + head.join(' | ') + ' |'); console.log('|' + head.map(() => '---').join('|') + '|'); for (const r of rows) console.log('| ' + r.join(' | ') + ' |'); }
+    else console.log('unknown format ' + fmt);
+    return;
+  }
   console.error('unknown admin command: ' + cmd);
   process.exit(2);
 }
@@ -135,8 +224,15 @@ function serve() {
 
       if (req.url === '/authorize') {
         if (!live) { logv({ id: id ?? null, chunkId: msg.chunkId, verdict: 'deny', version: tok?.version ?? null }); return send(401, { error: 'invalid or inactive token' }); }
+        if (msg.need && tok.rights) {
+          const denials = checkNeed(tok.rights, msg.need);
+          if (denials.length) {
+            logv({ id, chunkId: msg.chunkId, taskId: msg.taskId, verdict: 'deny', version: tok.version, denials });
+            return send(403, { error: 'need not covered: ' + denials.join(','), version: tok.version });
+          }
+        }
         logv({ id, chunkId: msg.chunkId, taskId: msg.taskId, verdict: 'allow', version: tok.version });
-        return send(200, { ok: true, version: tok.version, claims: claimsOf(tok) });
+        return send(200, { ok: true, version: tok.version, rights: tok.rights, pathsHash: tok.pathsHash, claims: claimsOf(tok) });
       }
       if (req.url === '/token') {
         if (!live) return send(401, { error: 'invalid or inactive token' });
