@@ -81,6 +81,7 @@ const execOpts: ExecOptions = {
   chunkId,
   socketPath,
   extraEnv,
+  authToken: agentToken,
 };
 
 function run(mounts: MountSpec[], c: string[], env: Record<string, string>): number {

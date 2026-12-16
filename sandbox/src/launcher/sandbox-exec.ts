@@ -20,6 +20,8 @@ export interface ExecOptions {
   socketPath?: string;
   mounts?: MountSpec[];
   extraEnv?: [string, string][];
+  /** Agent token - the helper re-checks it with the authority on every exec. */
+  authToken?: string;
 }
 
 export function runtimeBinds(): { src: string; dst: string }[] {
@@ -53,6 +55,7 @@ function commonEnv(policy: SandboxPolicy, o: ExecOptions): [string, string][] {
 
 function isolateArgs(policy: SandboxPolicy, o: ExecOptions): string[] {
   const a: string[] = [sealed(policy) ? '--unshare-net' : '--share-net'];
+  if (o.socketPath) a.push('--auth-socket', o.socketPath, '--chunk', o.chunkId);
   a.push('--ro-bind', '/usr', '/usr', '--ro-bind', '/etc', '/etc');
   for (const b of runtimeBinds()) a.push('--ro-bind', b.src, b.dst);
   a.push('--bind', o.workspace, '/workspace');
@@ -94,7 +97,7 @@ export function runSandboxed(policy: SandboxPolicy, o: ExecOptions, cmd: string[
   const iso = isolateBinary();
   const argv = iso ? [iso, ...isolateArgs(policy, o), '--', ...cmd]
                    : ['bwrap', ...bwrapArgs(policy, o), '--', ...cmd];
-  const r: SpawnSyncReturns<string> = spawnSync(argv[0], argv.slice(1), { encoding: 'utf8', env: process.env });
+  const r: SpawnSyncReturns<string> = spawnSync(argv[0], argv.slice(1), { encoding: 'utf8', env: process.env, input: o.authToken ?? '' });
   if (r.error) return { status: 127, stdout: '', stderr: 'spawn failed: ' + r.error.message };
   return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 }
