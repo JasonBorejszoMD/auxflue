@@ -65,7 +65,7 @@ declare -A PATHS=(
   [3]="$ROOT/workspace"     # the working tree
 )
 mkdir -p "${PATHS[1]}" "${PATHS[2]}" "${PATHS[3]}"
-python3 - "$ROOT/paths.json" "${PATHS[@]}" <<'PY'
+python3 - "$ROOT/paths.json" "${PATHS[1]}" "${PATHS[2]}" "${PATHS[3]}" <<'PY'
 import json, sys
 out, vals = sys.argv[1], sys.argv[2:]
 json.dump({str(i + 1): v for i, v in enumerate(vals)}, open(out, 'w'), indent=2)
