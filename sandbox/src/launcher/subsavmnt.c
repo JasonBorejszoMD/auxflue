@@ -1,12 +1,12 @@
 /*
- * subq-savant-mnt - minimal namespace entry for the Auxilium sandbox launcher.
+ * subsavmnt - minimal namespace entry for the Auxilium sandbox launcher.
  * Does exactly what the launcher needs and nothing else:
  *   unshare(userns|mount|pid|ipc|uts[|net]), uid/gid maps,
  *   build a fresh root from ro binds, apply mounts in order,
  *   pivot_root, mount /proc in the new PID ns, setenv, exec.
  *
- * Build:  gcc -O2 -Wall -o subq-savant-mnt subq-savant-mnt.c
- * Usage:  subq-savant-mnt [--unshare-net|--share-net] [--ro-bind SRC DST]...
+ * Build:  gcc -O2 -Wall -o subsavmnt subsavmnt.c
+ * Usage:  subsavmnt [--unshare-net|--share-net] [--ro-bind SRC DST]...
  *         [--bind SRC DST]... [--tmpfs DST]... [--chdir DIR] [--env K=V]...
  *         -- CMD [ARGS...]
  */
@@ -62,9 +62,9 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--chdir")) chdir_to = argv[++i];
     else if (!strcmp(argv[i], "--env")) envs[ne++] = argv[++i];
     else if (!strcmp(argv[i], "--")) { i++; break; }
-    else { fprintf(stderr, "subq-savant-mnt: unknown arg %s\n", argv[i]); return 2; }
+    else { fprintf(stderr, "subsavmnt: unknown arg %s\n", argv[i]); return 2; }
   }
-  if (i >= argc) { fprintf(stderr, "subq-savant-mnt: no command\n"); return 2; }
+  if (i >= argc) { fprintf(stderr, "subsavmnt: no command\n"); return 2; }
   char **cmd = &argv[i];
 
   int flags = CLONE_NEWUSER | CLONE_NEWNS | CLONE_NEWIPC | CLONE_NEWUTS | CLONE_NEWPID;

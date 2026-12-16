@@ -3,12 +3,12 @@
   "taskId": "task-demo",
   "profile": "standard",
   "policyHash": "e0b76144a98f5f7cb247ed4aa3c478202d8258be7dbac9c9229ab3167768c4f2",
-  "tokenId": "tok_8e005c38a1dc",
+  "tokenId": "tok_d9d37c4acefc",
   "claimVersion": 1,
   "role": "coder",
   "scopes": [
     "fs:rw:/workspace",
     "exec:node"
   ],
-  "startedAt": "2026-12-16T17:53:10.185Z"
+  "startedAt": "2026-12-16T17:53:53.839Z"
 }
