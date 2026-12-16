@@ -1,4 +1,5 @@
-/**
+/*
+ * Auxilium Nanotech / SubQ Savant - AuxFlue sandbox.*
  * Shared sandbox execution: builds the isolation invocation for a
  * SandboxPolicy and runs a command inside it.
  *

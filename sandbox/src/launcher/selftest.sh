@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Auxilium Nanotech / SubQ Savant - AuxFlue sandbox.
 # End-to-end smoke test for the Phase-1 sandbox launcher.
 # Runs under the AuxFlue Node pin: mise exec -- ./sandbox/src/launcher/selftest.sh
 set -euo pipefail

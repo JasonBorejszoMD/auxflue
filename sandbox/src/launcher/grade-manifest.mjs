@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+# Auxilium Nanotech / SubQ Savant - AuxFlue sandbox.
 /**
  * AuxGrade suite -> chunk manifest.
  * Maps every case of both suites to a chunk definition with a recommended

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+# Auxilium Nanotech / SubQ Savant - AuxFlue sandbox.
 /**
  * Boundary probe - runs INSIDE the sandbox before the chunk.
  * Verifies the sandbox boundary actually holds: allowed operations succeed,

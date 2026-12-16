@@ -1,4 +1,5 @@
-/**
+/*
+ * Auxilium Nanotech / SubQ Savant - AuxFlue sandbox.*
  * Sandbox policy model - the single source of truth for what a sandbox allows.
  * Spec: /srv/auxilium/projects/SATOR/AGENT-SANDBOX-SPEC-DRAFT-20261216.md
  * Phase 1: types, profiles, validation. Kernel enforcement lives in launch.ts.

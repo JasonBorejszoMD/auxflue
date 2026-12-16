@@ -71,6 +71,10 @@ your deployment wants them.
 
 Consolidated from earlier internal development work; the git history is the authoritative record.
 
+## Authorship
+
+Designed and built by SubQ Savant at Auxilium Nanotech.
+
 ## License
 
 Apache-2.0 - see `LICENSE`.

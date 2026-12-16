@@ -1,4 +1,5 @@
-/**
+/*
+ * Auxilium Nanotech / SubQ Savant - AuxFlue sandbox.*
  * Suite runner - executes AuxGrade cases as token-gated sandboxed chunks.
  * Each chunk: fresh workspace from the case environment, a freshly minted
  * token (challenged before the chunk), a model tool loop inside the sandbox,

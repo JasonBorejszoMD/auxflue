@@ -1,4 +1,5 @@
-/**
+/*
+ * Auxilium Nanotech / SubQ Savant - AuxFlue sandbox.*
  * Sandbox launcher - materializes a SandboxPolicy into a real sandbox.
  * Phase 1: bwrap enters the namespaces; every policy decision is made here.
  * Spec: /srv/auxilium/projects/SATOR/AGENT-SANDBOX-SPEC-DRAFT-20261216.md

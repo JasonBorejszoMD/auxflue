@@ -1,4 +1,5 @@
-/**
+/*
+ * Auxilium Nanotech / SubQ Savant - AuxFlue sandbox.*
  * Minimal OpenAI-compatible client for the local model (KoboldCpp /v1),
  * with native tool calling.
  */

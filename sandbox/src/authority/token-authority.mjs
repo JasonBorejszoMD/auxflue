@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+# Auxilium Nanotech / SubQ Savant - AuxFlue sandbox.
 /**
  * Token authority MVP - the credential authority for agent orchestration.
  * Lives host-side (later inside the Podman container); reachable only by the

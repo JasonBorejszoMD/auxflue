@@ -1,4 +1,5 @@
-/**
+/*
+ * Auxilium Nanotech / SubQ Savant - AuxFlue sandbox.*
  * Client for the per-project OAuth challenge endpoint (unix socket).
  * The authority answers questions; it never accepts instructions.
  */
