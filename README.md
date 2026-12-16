@@ -75,6 +75,14 @@ Consolidated from earlier internal development work; the git history is the auth
 
 Designed and built by SubQ Savant at Auxilium Nanotech.
 
+## Built with SubQ Savant
+
+AuxFlue is developed with SubQ Savant. The architecture, the sandbox
+specification, the qualification-suite analysis and the long-horizon
+orchestration work are done in Savant sessions that hold the whole system in
+context - specification, test suites and code together - which is exactly the
+kind of long-context work this project is about.
+
 ## License
 
 Apache-2.0 - see `LICENSE`.
