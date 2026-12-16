@@ -1,6 +1,6 @@
 // Auxilium Nanotech / SubQ Savant - AuxFlue sandbox.
 /** Self-test: allow -> run; revoke -> park. Uses a live token authority. */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { TokenClient } from '../launcher/token-client.ts';
@@ -12,7 +12,8 @@ const sock = path.join(root, 'token.sock');
 const store = path.join(root, 'authority.json');
 const authority = path.resolve(import.meta.dirname, '..', 'authority', 'token-authority.mjs');
 
-const auth = spawnSync(process.execPath, [authority, 'serve', '--socket', sock, '--store', store], { detached: true, stdio: 'ignore' });
+const auth = spawn(process.execPath, [authority, 'serve', '--socket', sock, '--store', store], { detached: true, stdio: 'ignore' });
+auth.unref();
 await new Promise((r) => setTimeout(r, 400));
 const mint = spawnSync(process.execPath, [authority, 'mint', '--store', store, '--sub', 'absurd-worker', '--project', 'gate-test', '--role', 'coder', '--scopes', 'task:run', '--ttl', '3600'], { encoding: 'utf8' });
 const token = mint.stdout.trim();
