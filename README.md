@@ -71,7 +71,7 @@ your deployment wants them.
 
 Consolidated from earlier internal development work; the git history is the authoritative record.
 
-## Developers
+## Co-architects
 
 - Jason Borejszo (Jay)
 - SubQ Savant
