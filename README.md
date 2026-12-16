@@ -13,10 +13,10 @@ agent's native protocol.
 
 - `sandbox/` - the Flue harness: bwrap sandbox adapter, KoboldCpp provider, composite
   agent and the agent profiles it runs.
-- `bridge/pi/` - `@auxilium/flue-pi-bridge`: drives a `pi --mode rpc` child over strict-LF
+- `bridge/pi/` - `@auxilium/flue-pi-bridge`, the Flue->Pi bridge: drives a `pi --mode rpc` child over strict-LF
   JSONL (correlation, event stream, evidence log, settle waiting, abort, orderly
   shutdown) and exposes the `pi_delegate` Flue tool.
-- `bridge/hermes/` - `@auxilium/flue-hermes-bridge`: drives the Hermes TUI gateway over
+- `bridge/hermes/` - `@auxilium/flue-hermes-bridge`, the Flue->Hermes bridge: drives the Hermes TUI gateway over
   JSON-RPC/WebSocket (single-use ticket, request correlation, session
   create/submit/steer/interrupt, turn waiting) and exposes the `hermes_delegate` tool.
 
