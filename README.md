@@ -36,6 +36,9 @@ agent's native protocol.
 - Model testing: online and offline model testing was created by us to test the
   capabilities of models before they are used in any project deployment, so that
   every model is compatible with the skills a project requires.
+- All orchestration testing and model testing was done via KoboldCpp, with the
+  added OpenCode GO provider and KoboldCpp's built-in engine used to load the
+  offline models.
 - AuxGrade (https://github.com/JasonBorejszoMD/auxgrade) is the evidence ledger
   those runs land in. Its agent-profile-compatibility suite runs Flue-native
   agent profiles across models and the Pi and Hermes bridges to check skill and
