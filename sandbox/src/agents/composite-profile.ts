@@ -26,7 +26,7 @@ setProvider(createProvider({
 
 export function CompositeProfile() {
   useModel('koboldcpp/' + MODEL_ID);
-  useSandbox(bwrap({ workspace: WORKSPACE, hide: ['/home/growstore'] }));
+  useSandbox(bwrap({ workspace: WORKSPACE, hide: [process.env.HOME ?? '/home'] }));
   return [
     'You are a coding agent working inside a sandboxed workspace.',
     'The sandbox contains the workspace (read-write) and a read-only system toolchain. The network is disabled.',

@@ -69,7 +69,7 @@ your deployment wants them.
 
 ## Provenance
 
-Extracted 2026-12-07 from `.flue-stage1`. See `PROJECT_NOTES.md`.
+Consolidated from earlier internal development work; the git history is the authoritative record.
 
 ## License
 
