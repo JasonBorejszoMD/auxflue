@@ -48,6 +48,16 @@ const policy: SandboxPolicy = policyFile
   ? validatePolicy(JSON.parse(fs.readFileSync(policyFile, 'utf8')))
   : resolvePolicy({ profile, tokenRef: 'agent-token' });
 
+// --mount ro:SRC:DST | rw:SRC:DST | tmpfs:DST
+const cliMounts: MountSpec[] = optAll('mount').map((m) => {
+  const i = m.indexOf(':');
+  const kind = m.slice(0, i);
+  const rest = m.slice(i + 1);
+  if (kind === 'tmpfs') return { kind: 'tmpfs' as const, dst: rest };
+  const j = rest.indexOf(':');
+  return { kind: kind as 'ro' | 'rw', src: rest.slice(0, j), dst: rest.slice(j + 1) };
+});
+
 // --env KEY=VALUE or KEY=@file (the file's content becomes the value)
 const extraEnv: [string, string][] = optAll('env').map((s) => {
   const i = s.indexOf('=');
@@ -82,10 +92,11 @@ const execOpts: ExecOptions = {
   socketPath,
   extraEnv,
   authToken: agentToken,
+  mounts: cliMounts,
 };
 
 function run(mounts: MountSpec[], c: string[], env: Record<string, string>): number {
-  const r = runSandboxed(policy, { ...execOpts, mounts, extraEnv: [...extraEnv, ...Object.entries(env)] }, c);
+  const r = runSandboxed(policy, { ...execOpts, mounts: [...(execOpts.mounts ?? []), ...mounts], extraEnv: [...extraEnv, ...Object.entries(env)] }, c);
   if (r.stdout) process.stdout.write(r.stdout);
   if (r.stderr) process.stderr.write(r.stderr);
   return r.status;
