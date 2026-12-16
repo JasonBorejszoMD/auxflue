@@ -14,6 +14,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { resolvePolicy, validatePolicy, type Profile, type SandboxPolicy } from './policy.ts';
 import { TokenClient } from './token-client.ts';
+import { runSandboxed, type ExecOptions, type MountSpec } from './sandbox-exec.ts';
 
 const argv = process.argv.slice(2);
 function opt(name: string, def?: string): string | undefined {
@@ -73,37 +74,19 @@ fs.writeFileSync(path.join(artifacts, 'chunk.json'), JSON.stringify(record, null
 const logLine = (row: object) => fs.appendFileSync(path.join(artifacts, 'sandbox-audit.jsonl'), JSON.stringify({ ts: new Date().toISOString(), ...row }) + '\n');
 logLine({ event: 'launch', ...record });
 
-// --- runtime bind plan (allowlist) ---
-const nodeDir = path.dirname(path.dirname(process.execPath)); // .../node/x.y.z
-const runtimeBinds = [{ src: nodeDir, dst: '/opt/node' }];
-const pathDirs = ['/opt/node/bin'];
-if (policy.environment.languages.includes('shell')) pathDirs.push('/usr/bin', '/bin');
+// --- sandbox execution (shared implementation) ---
+const execOpts: ExecOptions = {
+  workspace,
+  chunkId,
+  socketPath,
+  extraEnv,
+};
 
-function bwrapBase(): string[] {
-  const a: string[] = ['--die-with-parent', '--new-session'];
-  a.push('--ro-bind', '/usr', '/usr', '--ro-bind', '/etc', '/etc');
-  a.push('--symlink', 'usr/bin', '/bin', '--symlink', 'usr/sbin', '/sbin');
-  a.push('--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64');
-  for (const b of runtimeBinds) a.push('--ro-bind', b.src, b.dst);
-  a.push('--proc', '/proc', '--dev', '/dev', '--dir', '/tmp', '--tmpfs', '/tmp');
-  a.push('--dir', '/run', '--dir', '/run/auxilium');
-  a.push('--bind', socketPath, '/run/auxilium/token.sock');
-  a.push('--dir', '/home', '--tmpfs', '/home');
-  a.push('--unshare-pid', '--unshare-ipc', '--unshare-uts');
-  const sealed = policy.network.filter((r) => r.direction === 'egress').length === 0;
-  a.push(sealed ? '--unshare-net' : '--share-net');
-  a.push('--dir', '/workspace', '--bind', workspace, '/workspace', '--chdir', '/workspace');
-  a.push('--setenv', 'PATH', pathDirs.join(':'));
-  a.push('--setenv', 'AUX_CHUNK_ID', chunkId);
-  a.push('--setenv', 'AUX_PROFILE', policy.profile);
-  for (const [k, v] of extraEnv) a.push('--setenv', k, v);
-  return a;
-}
-
-function run(extra: string[], c: string[], env: Record<string, string>): number {
-  const r = spawnSync('bwrap', [...bwrapBase(), ...extra, '--', ...c], { stdio: 'inherit', env: { ...process.env, ...env } });
-  if (r.error) { console.error('spawn failed: ' + r.error.message); return 1; }
-  return r.status ?? 1;
+function run(mounts: MountSpec[], c: string[], env: Record<string, string>): number {
+  const r = runSandboxed(policy, { ...execOpts, mounts, extraEnv: [...extraEnv, ...Object.entries(env)] }, c);
+  if (r.stdout) process.stdout.write(r.stdout);
+  if (r.stderr) process.stderr.write(r.stderr);
+  return r.status;
 }
 
 // --- 1. boundary probe (own invocation, artifacts bound rw) ---
@@ -115,7 +98,7 @@ const posture = {
   chunkId,
 };
 const probeCode = run(
-  ['--dir', '/opt/aux', '--ro-bind', probe, '/opt/aux/boundary-probe.mjs', '--dir', '/artifacts', '--bind', artifacts, '/artifacts'],
+  [{ kind: 'ro', src: probe, dst: '/opt/aux/boundary-probe.mjs' }, { kind: 'rw', src: artifacts, dst: '/artifacts' }],
   ['/opt/node/bin/node', '/opt/aux/boundary-probe.mjs', '--out', '/artifacts/boundary.json'],
   { AUX_POSTURE: JSON.stringify(posture) },
 );

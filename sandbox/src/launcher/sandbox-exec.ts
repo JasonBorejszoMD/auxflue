@@ -1,0 +1,99 @@
+/**
+ * Shared sandbox execution: builds the isolation invocation for a
+ * SandboxPolicy and runs a command inside it.
+ *
+ * Isolation primitive: our own aux-isolate helper when built
+ * (sandbox/artifacts/bin/aux-isolate), otherwise bubblewrap as a fallback.
+ * All policy decisions are made here, in TypeScript.
+ */
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { SandboxPolicy } from './policy.ts';
+
+export interface MountSpec { kind: 'ro' | 'rw' | 'tmpfs'; src?: string; dst: string }
+
+export interface ExecOptions {
+  workspace: string;
+  chunkId: string;
+  socketPath?: string;
+  mounts?: MountSpec[];
+  extraEnv?: [string, string][];
+}
+
+export function runtimeBinds(): { src: string; dst: string }[] {
+  const nodeDir = path.dirname(path.dirname(process.execPath));
+  return [{ src: nodeDir, dst: '/opt/node' }];
+}
+
+export function pathDirs(policy: SandboxPolicy): string[] {
+  const dirs = ['/opt/node/bin'];
+  if (policy.environment.languages.includes('shell')) dirs.push('/usr/bin', '/bin');
+  return dirs;
+}
+
+function isolateBinary(): string | null {
+  const cand = process.env.AUX_ISOLATE ?? path.join(import.meta.dirname, '..', '..', 'artifacts', 'bin', 'aux-isolate');
+  return fs.existsSync(cand) ? cand : null;
+}
+
+function sealed(policy: SandboxPolicy): boolean {
+  return policy.network.filter((r) => r.direction === 'egress').length === 0;
+}
+
+function commonEnv(policy: SandboxPolicy, o: ExecOptions): [string, string][] {
+  return [
+    ['PATH', pathDirs(policy).join(':')],
+    ['AUX_CHUNK_ID', o.chunkId],
+    ['AUX_PROFILE', policy.profile],
+    ...(o.extraEnv ?? []),
+  ];
+}
+
+function isolateArgs(policy: SandboxPolicy, o: ExecOptions): string[] {
+  const a: string[] = [sealed(policy) ? '--unshare-net' : '--share-net'];
+  a.push('--ro-bind', '/usr', '/usr', '--ro-bind', '/etc', '/etc');
+  for (const b of runtimeBinds()) a.push('--ro-bind', b.src, b.dst);
+  a.push('--bind', o.workspace, '/workspace');
+  if (o.socketPath) a.push('--bind', o.socketPath, '/run/auxilium/token.sock');
+  a.push('--tmpfs', '/home');
+  for (const m of o.mounts ?? []) {
+    if (m.kind === 'tmpfs') a.push('--tmpfs', m.dst);
+    else a.push(m.kind === 'ro' ? '--ro-bind' : '--bind', m.src!, m.dst);
+  }
+  a.push('--chdir', '/workspace');
+  for (const [k, v] of commonEnv(policy, o)) a.push('--env', k + '=' + v);
+  return a;
+}
+
+function bwrapArgs(policy: SandboxPolicy, o: ExecOptions): string[] {
+  const a: string[] = ['--die-with-parent', '--new-session'];
+  a.push('--ro-bind', '/usr', '/usr', '--ro-bind', '/etc', '/etc');
+  a.push('--symlink', 'usr/bin', '/bin', '--symlink', 'usr/sbin', '/sbin');
+  a.push('--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64');
+  for (const b of runtimeBinds()) a.push('--ro-bind', b.src, b.dst);
+  a.push('--proc', '/proc', '--dev', '/dev', '--dir', '/tmp', '--tmpfs', '/tmp');
+  a.push('--dir', '/run', '--dir', '/run/auxilium');
+  if (o.socketPath) a.push('--bind', o.socketPath, '/run/auxilium/token.sock');
+  a.push('--dir', '/home', '--tmpfs', '/home');
+  a.push('--unshare-pid', '--unshare-ipc', '--unshare-uts');
+  a.push(sealed(policy) ? '--unshare-net' : '--share-net');
+  a.push('--dir', '/workspace', '--bind', o.workspace, '/workspace', '--chdir', '/workspace');
+  for (const m of o.mounts ?? []) {
+    if (m.kind === 'tmpfs') a.push('--tmpfs', m.dst);
+    else a.push(m.kind === 'ro' ? '--ro-bind' : '--bind', m.src!, m.dst);
+  }
+  for (const [k, v] of commonEnv(policy, o)) a.push('--setenv', k, v);
+  return a;
+}
+
+export interface ExecResult { status: number; stdout: string; stderr: string }
+
+export function runSandboxed(policy: SandboxPolicy, o: ExecOptions, cmd: string[]): ExecResult {
+  const iso = isolateBinary();
+  const argv = iso ? [iso, ...isolateArgs(policy, o), '--', ...cmd]
+                   : ['bwrap', ...bwrapArgs(policy, o), '--', ...cmd];
+  const r: SpawnSyncReturns<string> = spawnSync(argv[0], argv.slice(1), { encoding: 'utf8', env: process.env });
+  if (r.error) return { status: 127, stdout: '', stderr: 'spawn failed: ' + r.error.message };
+  return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+}

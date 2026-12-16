@@ -1,0 +1,20 @@
+{
+  "tokens": {
+    "tok_aaf78fa6ea23": {
+      "id": "tok_aaf78fa6ea23",
+      "sub": "agent-1",
+      "project": "demo",
+      "role": "coder",
+      "scopes": [
+        "fs:rw:/workspace",
+        "exec:node"
+      ],
+      "version": 1,
+      "status": "active",
+      "ttlSeconds": 3600,
+      "createdAt": "2026-12-16T17:17:21.196Z",
+      "updatedAt": "2026-12-16T17:17:21.196Z",
+      "expiresAt": "2026-12-16T18:17:21.197Z"
+    }
+  }
+}
