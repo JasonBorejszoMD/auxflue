@@ -3,8 +3,8 @@
  * Shared sandbox execution: builds the isolation invocation for a
  * SandboxPolicy and runs a command inside it.
  *
- * Isolation primitive: our own aux-isolate helper when built
- * (sandbox/artifacts/bin/aux-isolate), otherwise bubblewrap as a fallback.
+ * Isolation primitive: our own subq-savant-mnt helper when built
+ * (sandbox/artifacts/bin/subq-savant-mnt), otherwise bubblewrap as a fallback.
  * All policy decisions are made here, in TypeScript.
  */
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
@@ -34,7 +34,7 @@ export function pathDirs(policy: SandboxPolicy): string[] {
 }
 
 function isolateBinary(): string | null {
-  const cand = process.env.AUX_ISOLATE ?? path.join(import.meta.dirname, '..', '..', 'artifacts', 'bin', 'aux-isolate');
+  const cand = process.env.AUX_ISOLATE ?? path.join(import.meta.dirname, '..', '..', 'artifacts', 'bin', 'subq-savant-mnt');
   return fs.existsSync(cand) ? cand : null;
 }
 
