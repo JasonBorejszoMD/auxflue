@@ -73,6 +73,12 @@ your deployment wants them.
 
 Consolidated from earlier internal development work; the git history is the authoritative record.
 
+## Release checklist
+
+- [ ] Code obfuscation before final compilation and release to GitHub - owner
+  requirement: make any attempt to separate the `subq-savant-mnt` helper from
+  the system even more difficult.
+
 ## Co-architects
 
 - Jason Borejszo (Jay)
