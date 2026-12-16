@@ -20,6 +20,19 @@ agent's native protocol.
   JSON-RPC/WebSocket (single-use ticket, request correlation, session
   create/submit/steer/interrupt, turn waiting) and exposes the `hermes_delegate` tool.
 
+## Companion repositories
+
+The agent-side bridges live in their own repositories:
+
+- [AuxPi](https://github.com/JasonBorejszoMD/auxpi) - the Pi -> Flue bridge
+  (FlueBridge): Pi can drive Flue as well as Flue driving Pi.
+- [AuxHermes](https://github.com/JasonBorejszoMD/auxhermes) - the Hermes -> Flue
+  gateway bridge: the opposite direction of the Flue -> Hermes bridge.
+
+So both directions are available - Flue -> Pi and Flue -> Hermes from this repo,
+Pi -> Flue and Hermes -> Flue from the companion repos - whichever way around
+your deployment wants them.
+
 ## Design notes
 
 - No third-party runtime dependencies in either bridge; Node >= 22 supplies WebSocket.
