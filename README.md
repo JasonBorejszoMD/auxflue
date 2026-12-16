@@ -28,6 +28,20 @@ agent's native protocol.
 - Framing and correlation are strict: Pi is LF-only JSONL; Hermes is JSON-RPC over
   WebSocket with explicit handling of server-to-client requests.
 
+## Testing and model qualification
+
+- Bridge tests: `bridge/pi/test/` holds two Pi bridge suites - a smoke test
+  (spawn, handshake, state) and a functional test that drives Pi's own tools
+  through the bridge and verifies their side effects.
+- Model testing: online and offline model testing was created by us to test the
+  capabilities of models before they are used in any project deployment, so that
+  every model is compatible with the skills a project requires.
+- AuxGrade (https://github.com/JasonBorejszoMD/auxgrade) is the evidence ledger
+  those runs land in. Its agent-profile-compatibility suite runs Flue-native
+  agent profiles across models and the Pi and Hermes bridges to check skill and
+  profile compatibility; its agent-fault-calibration suite checks epistemic
+  calibration.
+
 ## Provenance
 
 Extracted 2026-12-07 from `.flue-stage1`. See `PROJECT_NOTES.md`.
