@@ -71,9 +71,12 @@ your deployment wants them.
 
 Consolidated from earlier internal development work; the git history is the authoritative record.
 
-## Authorship
+## Developers
 
-Designed and built by SubQ Savant at Auxilium Nanotech.
+- Jason Borejszo (Jay)
+- SubQ Savant
+
+Auxilium Nanotech (Pty) Ltd.
 
 ## License
 

@@ -1,7 +1,7 @@
 {
   "tokens": {
-    "tok_d9d37c4acefc": {
-      "id": "tok_d9d37c4acefc",
+    "tok_495527c4846b": {
+      "id": "tok_495527c4846b",
       "sub": "agent-1",
       "project": "demo",
       "role": "coder",
@@ -12,9 +12,9 @@
       "version": 1,
       "status": "active",
       "ttlSeconds": 3600,
-      "createdAt": "2026-12-16T17:53:53.705Z",
-      "updatedAt": "2026-12-16T17:53:53.705Z",
-      "expiresAt": "2026-12-16T18:53:53.705Z"
+      "createdAt": "2026-12-16T17:56:56.297Z",
+      "updatedAt": "2026-12-16T17:56:56.297Z",
+      "expiresAt": "2026-12-16T18:56:56.297Z"
     }
   }
 }
