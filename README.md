@@ -1,4 +1,7 @@
-<p align="center"><img src="assets/auxilium-logo.png" alt="Auxilium Nanotech" width="420"></p>
+<p align="center">
+  <img src="assets/auxilium-logo.png" alt="Auxilium Nanotech" width="140"><br>
+  <strong>Auxilium Nanotech</strong>
+</p>
 
 # AuxFlue
 
