@@ -95,8 +95,19 @@ export interface ExecResult { status: number; stdout: string; stderr: string }
 
 export function runSandboxed(policy: SandboxPolicy, o: ExecOptions, cmd: string[]): ExecResult {
   const iso = isolateBinary();
-  const argv = iso ? [iso, ...isolateArgs(policy, o), '--', ...cmd]
-                   : ['bwrap', ...bwrapArgs(policy, o), '--', ...cmd];
+  const inner = iso ? [iso, ...isolateArgs(policy, o), '--', ...cmd]
+                    : ['bwrap', ...bwrapArgs(policy, o), '--', ...cmd];
+  // Resource limits are applied by systemd, the owner of the cgroup hierarchy:
+  // a transient scope with the requested properties. (The shared app scope
+  // cannot delegate controllers to us directly.)
+  const res = policy.resources;
+  const props: string[] = [];
+  if (res.memoryMB) props.push('-p', 'MemoryMax=' + res.memoryMB + 'M');
+  if (res.pids) props.push('-p', 'TasksMax=' + res.pids);
+  if (res.cpu) props.push('-p', 'CPUQuota=' + Math.round(res.cpu * 100) + '%');
+  const argv = props.length
+    ? ['systemd-run', '--user', '--scope', '--quiet', ...props, '--', ...inner]
+    : inner;
   const r: SpawnSyncReturns<string> = spawnSync(argv[0], argv.slice(1), { encoding: 'utf8', env: process.env, input: o.authToken ?? '' });
   if (r.error) return { status: 127, stdout: '', stderr: 'spawn failed: ' + r.error.message };
   return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };

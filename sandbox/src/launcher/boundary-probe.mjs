@@ -44,7 +44,7 @@ for (const name of ['node', 'python3', 'bash', 'git']) {
   // directory stay reachable by absolute path. Only judge what is promised;
   // record the rest. A real exec supervisor is a later phase.
   const expected = name === 'node' ? 'allow'
-    : name === 'python3' ? (posture.languages?.includes('python') ? 'allow' : 'deny')
+    : name === 'python3' ? (posture.languages?.includes('python') ? 'allow' : (posture.languages?.includes('shell') ? 'observe' : 'deny'))
     : name === 'bash' ? (posture.languages?.includes('shell') ? 'allow' : 'deny')
     : 'observe';
   checks.push({ name: 'runtime-' + name, expected, actual: found ? 'allow' : 'deny', verdict: expected === 'observe' ? 'observed' : (found ? 'allow' : 'deny') === expected ? 'pass' : 'FAIL', detail: found });

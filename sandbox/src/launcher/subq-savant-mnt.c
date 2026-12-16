@@ -11,6 +11,7 @@
  * Usage:  subq-savant-mnt --auth-socket PATH [--chunk ID]
  *         [--unshare-net|--share-net] [--ro-bind SRC DST]...
  *         [--bind SRC DST]... [--tmpfs DST]... [--chdir DIR] [--env K=V]...
+ *         [--mem-max BYTES] [--pids-max N] [--cpu-max 'QUOTA PERIOD']...
  *         -- CMD [ARGS...]
  * The agent token is read from stdin (never argv). The authority must answer
  * ok:true for this chunk, or nothing runs.
@@ -59,7 +60,7 @@ static int authorize(const char *sockpath, const char *chunk) {
   ssize_t n = read(0, token, sizeof token - 1);
   if (n <= 0) { fprintf(stderr, "subq-savant-mnt: no agent token on stdin\n"); return -1; }
   while (n > 0 && (token[n-1] == '\n' || token[n-1] == '\r' || token[n-1] == ' ')) token[--n] = 0;
-  if (token[0] == 'aux1') {} else { fprintf(stderr, "subq-savant-mnt: malformed token\n"); return -1; }
+  if (strncmp(token, "aux1.", 5) != 0) { fprintf(stderr, "subq-savant-mnt: malformed token\n"); return -1; }
 
   int fd = socket(AF_UNIX, SOCK_STREAM, 0);
   if (fd < 0) return -1;
@@ -89,12 +90,66 @@ static int authorize(const char *sockpath, const char *chunk) {
   return 0;
 }
 
+/* Apply cgroup v2 limits to the process itself (best effort, reported). */
+static void apply_cgroups(const char *mem_max, const char *pids_max, const char *cpu_max) {
+  if (!mem_max && !pids_max && !cpu_max) return;
+  char own[512] = "";
+  FILE *f = fopen("/proc/self/cgroup", "r");
+  if (!f) { perror("open /proc/self/cgroup"); return; }
+  char line[512];
+  while (fgets(line, sizeof line, f)) {
+    if (!strncmp(line, "0::", 3)) { sscanf(line + 3, "%511s", own); break; }
+  }
+  fclose(f);
+  char base[600];
+  snprintf(base, sizeof base, "/sys/fs/cgroup%s", own);
+  /* make sure the controllers are delegated to us */
+  char sc[700];
+  snprintf(sc, sizeof sc, "%s/cgroup.subtree_control", base);
+  int fd = open(sc, O_WRONLY);
+  if (fd >= 0) { if (write(fd, "+memory +pids +cpu", 18) < 0) {} close(fd); }
+  char dir[700];
+  snprintf(dir, sizeof dir, "%s/flue-chunk-%d", base, (int)getpid());
+  if (mkdir(dir, 0755) != 0 && errno != EEXIST) {
+    fprintf(stderr, "subq-savant-mnt: cgroup mkdir %s: %s\n", dir, strerror(errno));
+  }
+  char p[800];
+  /* migrate ourselves into the leaf first: a cgroup with processes cannot
+   * hand controllers to its children, so the parent must be emptied. */
+  snprintf(p, sizeof p, "%s/cgroup.procs", dir);
+  int mfd = open(p, O_WRONLY);
+  if (mfd >= 0) {
+    char pidbuf[32];
+    int n = snprintf(pidbuf, sizeof pidbuf, "%d", (int)getpid());
+    if (write(mfd, pidbuf, n) < 0) fprintf(stderr, "subq-savant-mnt: cgroup.procs: %s\n", strerror(errno));
+    close(mfd);
+  } else {
+    fprintf(stderr, "subq-savant-mnt: cgroup.procs: %s\n", strerror(errno));
+  }
+  snprintf(sc, sizeof sc, "%s/cgroup.subtree_control", base);
+  int sfd = open(sc, O_WRONLY);
+  if (sfd >= 0) {
+    if (write(sfd, "+memory +pids +cpu", 18) < 0) fprintf(stderr, "subq-savant-mnt: subtree_control: %s\n", strerror(errno));
+    close(sfd);
+  }
+#define SETCG(field, val) do { \
+    snprintf(p, sizeof p, "%s/%s", dir, field); \
+    int cfd = open(p, O_WRONLY); \
+    if (cfd < 0) fprintf(stderr, "subq-savant-mnt: cgroup %s: %s\n", field, strerror(errno)); \
+    else { if (write(cfd, val, strlen(val)) < 0) fprintf(stderr, "subq-savant-mnt: cgroup write %s: %s\n", field, strerror(errno)); close(cfd); } \
+  } while (0)
+  if (mem_max) SETCG("memory.max", mem_max);
+  if (pids_max) SETCG("pids.max", pids_max);
+  if (cpu_max) SETCG("cpu.max", cpu_max);
+#undef SETCG
+}
+
 struct mop { int kind; const char *src, *dst; }; /* 0 ro-bind, 1 bind, 2 tmpfs */
 
 int main(int argc, char **argv) {
   int unshare_net = 1, nm = 0, ne = 0;
   struct mop mounts[64];
-  const char *envs[64], *chdir_to = NULL, *auth_socket = NULL, *chunk = "unassigned";
+  const char *envs[64], *chdir_to = NULL, *auth_socket = NULL, *chunk = "unassigned", *mem_max = NULL, *pids_max = NULL, *cpu_max = NULL;
   int i;
   for (i = 1; i < argc; i++) {
     if (!strcmp(argv[i], "--auth-socket")) auth_socket = argv[++i];
@@ -106,21 +161,31 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--tmpfs")) { mounts[nm].kind = 2; mounts[nm].src = NULL; mounts[nm].dst = argv[++i]; nm++; }
     else if (!strcmp(argv[i], "--chdir")) chdir_to = argv[++i];
     else if (!strcmp(argv[i], "--env")) envs[ne++] = argv[++i];
+    else if (!strcmp(argv[i], "--mem-max")) mem_max = argv[++i];
+    else if (!strcmp(argv[i], "--pids-max")) pids_max = argv[++i];
+    else if (!strcmp(argv[i], "--cpu-max")) cpu_max = argv[++i];
     else if (!strcmp(argv[i], "--")) { i++; break; }
     else { fprintf(stderr, "subq-savant-mnt: unknown arg %s\n", argv[i]); return 2; }
   }
   if (i >= argc) { fprintf(stderr, "subq-savant-mnt: no command\n"); return 2; }
   char **cmd = &argv[i];
 
+  /* Apply resource limits to ourselves first - cgroup membership survives
+   * the namespaces, and /sys is only visible before the new root is built. */
+  apply_cgroups(mem_max, pids_max, cpu_max);
+
   /* Mandatory: the authority must authorize this chunk before anything else. */
   if (!auth_socket) { fprintf(stderr, "subq-savant-mnt: --auth-socket is required\n"); return 2; }
   if (authorize(auth_socket, chunk) != 0) return 3;
 
+  /* Capture the real ids BEFORE unsharing: inside the new user namespace
+   * getuid() already returns the overflow uid (65534), and the kernel only
+   * lets an unprivileged process map its real uid. */
+  uid_t uid = getuid(); gid_t gid = getgid();
+
   int flags = CLONE_NEWUSER | CLONE_NEWNS | CLONE_NEWIPC | CLONE_NEWUTS | CLONE_NEWPID;
   if (unshare_net) flags |= CLONE_NEWNET;
   if (unshare(flags) != 0) die("unshare");
-
-  uid_t uid = getuid(); gid_t gid = getgid();
   char map[64]; int fd;
   fd = open("/proc/self/setgroups", O_WRONLY);
   if (fd >= 0) { if (write(fd, "deny", 4) < 0) {} close(fd); }
@@ -168,16 +233,19 @@ int main(int argc, char **argv) {
   snprintf(p, sizeof p, "%s/tmp", root);
   if (mount("tmpfs", p, "tmpfs", 0, "size=256m") != 0) die("tmpfs root/tmp");
 
-  if (chdir(root) != 0) die("chdir root");
-  if (syscall(SYS_pivot_root, ".", ".") != 0) die("pivot_root");
-  if (umount2(".", MNT_DETACH) != 0) die("umount old root");
-  if (chdir("/") != 0) die("chdir /");
-
   pid_t pid = fork();
   if (pid < 0) die("fork");
   if (pid > 0) { int st; waitpid(pid, &st, 0); return WIFEXITED(st) ? WEXITSTATUS(st) : 1; }
 
-  if (mount("proc", "/proc", "proc", 0, NULL) != 0) die("mount proc");
+  /* child: pid 1 in the new PID namespace. Mount /proc at the staging path
+   * (still visible here), then pivot - so /proc is the new namespace's proc. */
+  snprintf(p, sizeof p, "%s/proc", root);
+  if (mount("proc", p, "proc", 0, NULL) != 0) die("mount proc");
+
+  if (chdir(root) != 0) die("chdir root");
+  if (syscall(SYS_pivot_root, ".", ".") != 0) die("pivot_root");
+  if (umount2(".", MNT_DETACH) != 0) die("umount old root");
+  if (chdir("/") != 0) die("chdir /");
   for (int k = 0; k < ne; k++) {
     char *kv = strdup(envs[k]); char *eq = strchr(kv, '=');
     if (!eq) { free(kv); continue; }

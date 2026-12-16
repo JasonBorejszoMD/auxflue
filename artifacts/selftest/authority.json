@@ -1,7 +1,7 @@
 {
   "tokens": {
-    "tok_caf73e58a848": {
-      "id": "tok_caf73e58a848",
+    "tok_485701c380e0": {
+      "id": "tok_485701c380e0",
       "sub": "agent-1",
       "project": "demo",
       "role": "coder",
@@ -9,12 +9,15 @@
         "fs:rw:/workspace",
         "exec:node"
       ],
+      "rights": null,
+      "rightsString": null,
+      "pathsHash": null,
       "version": 1,
       "status": "active",
       "ttlSeconds": 3600,
-      "createdAt": "2026-12-16T18:43:54.446Z",
-      "updatedAt": "2026-12-16T18:43:54.446Z",
-      "expiresAt": "2026-12-16T19:43:54.446Z"
+      "createdAt": "2026-12-16T20:53:36.944Z",
+      "updatedAt": "2026-12-16T20:53:36.945Z",
+      "expiresAt": "2026-12-16T21:53:36.945Z"
     }
   }
 }
