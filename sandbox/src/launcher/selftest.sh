@@ -3,7 +3,7 @@
 # Runs under the AuxFlue Node pin: mise exec -- ./sandbox/src/launcher/selftest.sh
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ROOT="${AUX_SELFTEST_ROOT:-/tmp/user/1000/opencode/aux-sandbox-selftest}"
+ROOT="${AUX_SELFTEST_ROOT:-$(cd "$HERE/../../.." && pwd)/artifacts/selftest}"
 rm -rf "$ROOT"; mkdir -p "$ROOT/ws" "$ROOT/artifacts"
 SOCK="$ROOT/token.sock"; STORE="$ROOT/authority.json"
 NODE="$(command -v node)"
