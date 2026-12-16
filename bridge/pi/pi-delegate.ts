@@ -1,7 +1,7 @@
 'use agent';
 import { useModel, useTool } from '@flue/runtime';
 import * as v from 'valibot';
-import { PiBridge } from '../pi-bridge.js';
+import { PiBridge } from './pi-bridge.js';
 
 /**
  * Short-horizon delegation: hands a coding task to a Pi RPC child process and

@@ -123,7 +123,10 @@ export class PiBridge {
       this.eventLog = null;
     });
     await new Promise<void>((resolve, reject) => {
-      child.once('error', (err) => reject(new Error(`failed to spawn pi (${piPath}): ${err.message}`)));
+      child.once('error', (err) => {
+        this.child = null;
+        reject(new Error(`failed to spawn pi (${piPath}): ${err.message}`));
+      });
       child.once('spawn', () => resolve());
     });
   }

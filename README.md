@@ -1,8 +1,13 @@
+<p align="center"><img src="assets/auxilium-logo.png" alt="Auxilium Nanotech" width="420"></p>
+
 # AuxFlue
 
 Flue orchestration for Auxilium: the base harness that creates isolated sandboxes and
 spawns Pi and Hermes agent sessions inside them, with Flue-side bridges that speak each
 agent's native protocol.
+
+> This GitHub release - from the Flue side, the Pi side and the Hermes side - is
+> posted in the spirit of the SubQ Savant competition.
 
 ## Layout
 
