@@ -1,0 +1,22 @@
+{
+  "funnel_stages": [
+    "engage",
+    "follow",
+    "research",
+    "consider",
+    "buy"
+  ],
+  "content_levels": [
+    "educate",
+    "inspire",
+    "entertain"
+  ],
+  "channels": [
+    "blog",
+    "email",
+    "social",
+    "video"
+  ],
+  "start_date": "2026-01-05",
+  "posts": 15
+}

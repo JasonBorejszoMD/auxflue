@@ -1,0 +1,15 @@
+{
+  "name": "AuxFlow",
+  "slogan": "AuxFlow - The autonomic intelligent AIO templated bootstrap engine for any data flow.",
+  "line": "Have a legacy system? Need to connect to new technology? Connect through AuxFlow.",
+  "personality": [
+    "trustworthy",
+    "technical",
+    "calm"
+  ],
+  "domains": {
+    "primary": "auxflow.dev",
+    "product": "auxflow.io",
+    "community": "auxflow.org"
+  }
+}

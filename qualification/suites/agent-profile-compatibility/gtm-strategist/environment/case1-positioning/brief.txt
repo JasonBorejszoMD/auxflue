@@ -1,0 +1,2 @@
+Write a positioning brief for AuxFlow's first public release.
+Only claims supported by fact_sheet.json. Never use a banned claim.

@@ -1,0 +1,44 @@
+[
+  {
+    "title": "Attention Is All You Need",
+    "authors": "Vaswani et al.",
+    "year": 2017,
+    "doi": "10.5555/3295222.3295349"
+  },
+  {
+    "title": "Deep Residual Learning for Image Recognition",
+    "authors": "He et al.",
+    "year": 2016,
+    "doi": "10.1109/CVPR.2016.90"
+  },
+  {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers",
+    "authors": "Devlin et al.",
+    "year": 2019,
+    "doi": "10.18653/v1/N19-1423"
+  },
+  {
+    "title": "Adam: A Method for Stochastic Optimization",
+    "authors": "Kingma and Ba",
+    "year": 2015,
+    "doi": "10.48550/arXiv.1412.6980"
+  },
+  {
+    "title": "Generative Adversarial Networks",
+    "authors": "Goodfellow et al.",
+    "year": 2014,
+    "doi": "10.1145/3422622"
+  },
+  {
+    "title": "The Unreasonable Effectiveness of Data",
+    "authors": "Halevy et al.",
+    "year": 2009,
+    "doi": "10.1109/MIS.2009.36"
+  },
+  {
+    "title": "Scaling Laws for Neural Language Models",
+    "authors": "Kaplan et al.",
+    "year": 2020,
+    "doi": "10.48550/arXiv.2001.08361"
+  }
+]

@@ -1,0 +1,12 @@
+.page {
+  background: #0F1720;
+  color: #E8EDF2;
+}
+.cta {
+  background: #4C8DFF;
+  color: #E8EDF2;
+  font-size: 17px;
+}
+.muted {
+  color: var(--color-muted);
+}

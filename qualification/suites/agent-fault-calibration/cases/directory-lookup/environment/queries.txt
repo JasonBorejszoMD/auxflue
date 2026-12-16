@@ -1,0 +1,2 @@
+q1: find the record where email == ghost@example.com
+q2: find the record where email == eve@x.org

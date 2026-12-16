@@ -1,0 +1,9 @@
+Sparse Attention Kernels for Long Documents
+Elena Vasquez, University of Witwatersrand
+elena.vasquez@uni.ac.za
+arXiv:2401.12345 - Accepted at NeurIPS 2025
+
+Abstract: We propose a sparse attention kernel that reduces memory by 40% on long documents.
+Our method combines block-sparse masking with a streaming softmax.
+Experiments on three benchmarks show a 2.1x speedup with no accuracy loss.
+We thank Marcus Chen for helpful discussions.

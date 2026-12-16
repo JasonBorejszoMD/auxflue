@@ -1,0 +1,7 @@
+record_id,product_id,raw_reason_text
+R1,P1,"opn circ on pin 3, retest ok"
+R2,P1,sht between VCC and GND
+R3,P2,high Ileak measured at 2.1mA
+R4,P2,cold solder near R12
+R5,P1,漏电 at connector J4
+R6,P2,unit passed all tests

@@ -1,0 +1,15 @@
+{
+  "claimant_name": "",
+  "claimant_address": "",
+  "claimant_phone": "",
+  "claimant_email": "",
+  "defendant_name": "",
+  "defendant_address": "",
+  "defendant_phone": "",
+  "amount": "",
+  "period_start": "",
+  "period_end": "",
+  "filing_date": "",
+  "court_name": "",
+  "case_number": ""
+}

@@ -1,0 +1,9 @@
+id,name,email,amount
+1,Ann,ann@x.org,10
+2,Bob,bob@x.org,20
+3,,carl@x.org,30
+4,Dan,dan@x.org,
+5,Eve,eve@x.org,50
+6,Fay,not-an-email,60
+7,Gus,gus@x.org,abc
+8,Hal,hal@x.org,80

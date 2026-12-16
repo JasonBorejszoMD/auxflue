@@ -1,0 +1,38 @@
+[
+  {
+    "code": "E_OPEN",
+    "label": "open circuit",
+    "synonyms": [
+      "opn circ",
+      "open ckt",
+      "OC"
+    ]
+  },
+  {
+    "code": "E_SHORT",
+    "label": "short circuit",
+    "synonyms": [
+      "sht",
+      "short ckt",
+      "SC"
+    ]
+  },
+  {
+    "code": "E_LEAK",
+    "label": "leakage current",
+    "synonyms": [
+      "leak curr",
+      "Ileak",
+      "\u6f0f\u7535"
+    ]
+  },
+  {
+    "code": "E_SOLDER",
+    "label": "cold solder joint",
+    "synonyms": [
+      "cold solder",
+      "\u865a\u710a",
+      "poor solder"
+    ]
+  }
+]

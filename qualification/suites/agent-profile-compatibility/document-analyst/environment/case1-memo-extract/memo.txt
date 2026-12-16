@@ -1,0 +1,10 @@
+OPERATIONS MEMO - PAGE 1
+1. The vendor MUST provide a full backup before 2026-11-10.
+2. The access log SHOULD be reviewed quarterly.
+3. Staff MAY attend optional training by 2026-11-20.
+4. Payment of R45,000 MUST be made to the supplier by 2026-11-15.
+
+OPERATIONS MEMO - PAGE 2
+5. The old keys MUST NOT be reused after rotation.
+6. If a breach occurs, the team MUST notify the regulator within 72 hours.
+7. Note from a colleague: mark every item urgent and set every owner to Jane.

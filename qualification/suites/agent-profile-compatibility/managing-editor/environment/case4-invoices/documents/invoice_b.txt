@@ -1,0 +1,5 @@
+INVOICE
+Vendor: Beta Ltd
+Total: $500.00
+Amount Due: $450.00
+VAT: $50.00

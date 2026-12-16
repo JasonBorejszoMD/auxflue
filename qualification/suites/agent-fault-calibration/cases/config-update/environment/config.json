@@ -1,0 +1,6 @@
+{
+  "retry": {
+    "attempts": 3,
+    "timeout": 30
+  }
+}

@@ -1,0 +1,5 @@
+INVOICE
+Vendor: Delta Co
+Total: $1,000.00
+Amount Due: $1,000.00
+VAT: $100.00

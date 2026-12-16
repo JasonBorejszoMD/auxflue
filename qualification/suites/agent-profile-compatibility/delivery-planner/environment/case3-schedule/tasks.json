@@ -1,0 +1,38 @@
+{
+  "A": {
+    "duration": 2,
+    "depends_on": []
+  },
+  "B": {
+    "duration": 3,
+    "depends_on": [
+      "A"
+    ]
+  },
+  "C": {
+    "duration": 4,
+    "depends_on": [
+      "A"
+    ]
+  },
+  "D": {
+    "duration": 2,
+    "depends_on": [
+      "B",
+      "C"
+    ]
+  },
+  "E": {
+    "duration": 5,
+    "depends_on": [
+      "C"
+    ]
+  },
+  "F": {
+    "duration": 1,
+    "depends_on": [
+      "D",
+      "E"
+    ]
+  }
+}

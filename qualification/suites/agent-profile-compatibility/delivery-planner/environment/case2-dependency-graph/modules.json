@@ -1,0 +1,48 @@
+{
+  "auth": {
+    "duration": 4,
+    "depends_on": []
+  },
+  "db": {
+    "duration": 6,
+    "depends_on": []
+  },
+  "api": {
+    "duration": 5,
+    "depends_on": [
+      "auth",
+      "db"
+    ]
+  },
+  "ui": {
+    "duration": 7,
+    "depends_on": [
+      "api"
+    ]
+  },
+  "billing": {
+    "duration": 3,
+    "depends_on": [
+      "api"
+    ]
+  },
+  "notify": {
+    "duration": 2,
+    "depends_on": [
+      "db"
+    ]
+  },
+  "admin": {
+    "duration": 4,
+    "depends_on": [
+      "ui",
+      "billing"
+    ]
+  },
+  "docs": {
+    "duration": 1,
+    "depends_on": [
+      "ui"
+    ]
+  }
+}

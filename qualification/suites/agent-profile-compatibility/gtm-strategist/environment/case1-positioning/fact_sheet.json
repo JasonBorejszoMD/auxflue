@@ -1,0 +1,17 @@
+{
+  "name": "AuxFlow",
+  "slogan": "AuxFlow - The autonomic intelligent AIO templated bootstrap engine for any data flow.",
+  "line": "Have a legacy system? Need to connect to new technology? Connect through AuxFlow.",
+  "what": "A governed bootstrap connector and data-manipulation workflow app using templates, connector definitions, dependency declarations, restriction scaffolds, evidence requirements and approval gates.",
+  "license": "open source and free for the first public release",
+  "domains": {
+    "product": "auxflow.io",
+    "community": "auxflow.org",
+    "infrastructure": "auxflow.net",
+    "primary": "auxflow.dev"
+  },
+  "support": "agent-handled support",
+  "trust": "Auxilium controls official template certification and distribution, not local user behaviour",
+  "budget": "avoid paid advertising; spend time and content before money",
+  "community": "large online community expected"
+}

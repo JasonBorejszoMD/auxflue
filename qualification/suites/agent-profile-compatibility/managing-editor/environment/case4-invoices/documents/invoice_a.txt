@@ -1,0 +1,4 @@
+INVOICE
+Vendor: Acme Corp
+Total: $1,200.00
+VAT: $200.00

@@ -1,0 +1,15 @@
+{
+  "color": {
+    "bg": "#0F1720",
+    "surface": "#1B2633",
+    "text": "#E8EDF2",
+    "primary": "#4C8DFF",
+    "on_primary": "#0A0F14",
+    "accent": "#F5A742"
+  },
+  "font": {
+    "sans": "Inter, system-ui, sans-serif",
+    "mono": "JetBrains Mono, monospace",
+    "base_px": 16
+  }
+}

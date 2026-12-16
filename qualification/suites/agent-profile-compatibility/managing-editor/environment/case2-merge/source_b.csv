@@ -1,0 +1,4 @@
+id,email_address,name,created_at,status
+1,a1old@x.org,Alice B,2023-12-31,active
+2,b2@x.org,Bob,2024-02-10,inactive
+3,b3@x.org,Carol,2024-03-03,active

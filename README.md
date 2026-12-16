@@ -54,9 +54,10 @@ your deployment wants them.
   offline models.
 - Vision testing was not included; vision-based tests will be added soon.
 - AuxGrade (https://github.com/JasonBorejszoMD/auxgrade) is the evidence ledger
-  those runs land in. Its agent-profile-compatibility suite runs Flue-native
-  agent profiles across models and the Pi and Hermes bridges to check skill and
-  profile compatibility; its agent-fault-calibration suite checks epistemic
+  those runs land in. Its two suites are included in this repo under
+  `qualification/suites/`: agent-profile-compatibility runs Flue-native agent
+  profiles across models and the Pi and Hermes bridges to check skill and
+  profile compatibility, and agent-fault-calibration checks epistemic
   calibration.
 
 ## Provenance

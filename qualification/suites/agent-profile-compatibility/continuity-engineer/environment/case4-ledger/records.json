@@ -1,0 +1,58 @@
+[
+  {
+    "store": "AuxMemory",
+    "id": 1001,
+    "title": "Governance baseline",
+    "status": "active",
+    "timestamp": "2026-03-13T09:15:00Z",
+    "source": "prior-chat"
+  },
+  {
+    "store": "AuxTask",
+    "id": 278,
+    "title": "Console plugin packaging",
+    "status": "in_progress",
+    "timestamp": "2026-03-15T07:40:00Z",
+    "source": "prior-chat"
+  },
+  {
+    "store": "AuxMemory",
+    "id": 1002,
+    "title": "This chat bootstrap",
+    "status": "active",
+    "timestamp": "2026-03-15T08:00:00Z",
+    "source": "current-chat"
+  },
+  {
+    "store": "AuxMemory",
+    "id": 1003,
+    "title": "Node proxy decision",
+    "status": "active",
+    "timestamp": "2026-03-12T22:05:00Z",
+    "source": "prior-chat"
+  },
+  {
+    "store": "AuxTask",
+    "id": 330,
+    "title": "Composite test hardening",
+    "status": "done",
+    "timestamp": "2026-03-14T16:30:00Z",
+    "source": "prior-chat"
+  },
+  {
+    "store": "AuxMemory",
+    "id": 1004,
+    "title": "Old superseded rule",
+    "status": "superseded",
+    "timestamp": "2026-03-10T11:00:00Z",
+    "source": "prior-chat"
+  },
+  {
+    "store": "AuxTask",
+    "id": 351,
+    "title": "Handoff draft",
+    "status": "open",
+    "timestamp": "2026-03-11T13:45:00Z",
+    "source": "prior-chat"
+  }
+]

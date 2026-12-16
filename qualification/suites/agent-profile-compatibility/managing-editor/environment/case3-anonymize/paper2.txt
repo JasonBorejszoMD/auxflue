@@ -1,0 +1,9 @@
+Robust Calibration of Vision Models
+Marcus Chen, Stanford University
+mchen@stanford.edu
+arXiv:2402.54321 - Camera-ready for ICML 2025
+
+Abstract: We study calibration error in vision models under distribution shift.
+We introduce a temperature-scaling estimator that is robust to label noise.
+On CIFAR-10-C our estimator lowers expected calibration error by 18%.
+We thank Elena Vasquez for the dataset preparation.

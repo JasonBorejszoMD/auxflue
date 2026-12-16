@@ -1,0 +1,22 @@
+[
+  {
+    "name": "og",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "name": "banner",
+    "width": 1500,
+    "height": 500
+  },
+  {
+    "name": "favicon",
+    "width": 32,
+    "height": 32
+  },
+  {
+    "name": "avatar",
+    "width": 400,
+    "height": 400
+  }
+]

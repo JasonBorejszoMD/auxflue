@@ -1,0 +1,32 @@
+[
+  {
+    "id": "K1",
+    "risk": "auth token leak",
+    "likelihood": 3,
+    "impact": 5
+  },
+  {
+    "id": "K2",
+    "risk": "db migration failure",
+    "likelihood": 2,
+    "impact": 4
+  },
+  {
+    "id": "K3",
+    "risk": "api contract drift",
+    "likelihood": 4,
+    "impact": 2
+  },
+  {
+    "id": "K4",
+    "risk": "third-party outage",
+    "likelihood": 4,
+    "impact": 4
+  },
+  {
+    "id": "K5",
+    "risk": "scope creep",
+    "likelihood": 5,
+    "impact": 1
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "order_id": 101,
+    "customer": "Acme",
+    "region": "ZA",
+    "units": 30,
+    "unit_price": 12.5,
+    "status": "shipped"
+  },
+  {
+    "order_id": 102,
+    "customer": "Beta",
+    "region": "US",
+    "units": 5,
+    "unit_price": 99.0,
+    "status": "shipped"
+  },
+  {
+    "order_id": 103,
+    "customer": "Acme",
+    "region": "ZA",
+    "units": 12,
+    "unit_price": 12.5,
+    "status": "cancelled"
+  },
+  {
+    "order_id": 104,
+    "customer": "Gamma",
+    "region": "DE",
+    "units": 40,
+    "unit_price": 7.25,
+    "status": "shipped"
+  },
+  {
+    "order_id": 105,
+    "customer": "Beta",
+    "region": "US",
+    "units": 3,
+    "unit_price": 99.0,
+    "status": "shipped"
+  }
+]

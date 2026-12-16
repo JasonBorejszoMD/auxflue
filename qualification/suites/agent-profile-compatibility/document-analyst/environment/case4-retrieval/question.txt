@@ -1,0 +1,3 @@
+q1: Which customers have shipped orders in region US?
+q2: What is the total revenue (units * unit_price) of all shipped orders, rounded to 2 decimals?
+q3: Which order_id has the highest revenue among cancelled orders?
