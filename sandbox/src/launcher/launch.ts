@@ -75,6 +75,26 @@ if (!chal.ok) {
   process.exit(3);
 }
 
+// --- mounts derived from the token's fs rights ---
+const pathsFile = opt('paths');
+const rightMounts: MountSpec[] = [];
+if (chal.rights?.fs && pathsFile) {
+  const registry = JSON.parse(fs.readFileSync(pathsFile, 'utf8'));
+  const reg = registry.paths ?? registry;
+  const ordered = Object.fromEntries(Object.keys(reg).sort().map((k) => [k, reg[k]]));
+  const hash = crypto.createHash('sha256').update(JSON.stringify(ordered)).digest('hex').slice(0, 16);
+  if (chal.pathsHash && hash !== chal.pathsHash) {
+    console.error('path registry hash mismatch - token was minted against a different registry');
+    process.exit(5);
+  }
+  for (const [n, mode] of Object.entries(chal.rights.fs)) {
+    if (mode === 'x') continue;
+    const src = reg[n];
+    if (!src) continue;
+    rightMounts.push({ kind: mode === 'rw' ? 'rw' : 'ro', src, dst: '/paths/' + n });
+  }
+}
+
 const policyHash = crypto.createHash('sha256').update(JSON.stringify(policy)).digest('hex');
 const record = {
   chunkId, taskId, profile: policy.profile, policyHash,
@@ -116,7 +136,8 @@ const execOpts: ExecOptions = {
   socketPath,
   extraEnv,
   authToken: agentToken,
-  mounts: [...cliMounts, ...(bridgeable ? [{ kind: 'rw' as const, src: bridgeDir, dst: '/run/auxilium/bridge' }] : [])],
+  mounts: [...cliMounts, ...rightMounts],
+
   sealedOverride: bridgeable ? true : undefined,
 };
 

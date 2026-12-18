@@ -54,10 +54,10 @@ export class TokenClient {
   }
 
   /** OAuth challenge: verify the agent token for this chunk before it may run. */
-  async challenge(chunkId: string, taskId: string): Promise<{ ok: boolean; claims?: TokenClaims; version?: number; reason?: string }> {
+  async challenge(chunkId: string, taskId: string): Promise<{ ok: boolean; claims?: TokenClaims; version?: number; reason?: string; rights?: any; pathsHash?: string }> {
     const r = await post(this.socketPath, '/authorize', { token: this.agentToken, chunkId, taskId }, this.agentToken);
     if (r.status !== 200) return { ok: false, reason: r.body?.error ?? 'authorize failed (' + r.status + ')' };
-    return { ok: true, claims: r.body.claims, version: r.body.version };
+    return { ok: true, claims: r.body.claims, version: r.body.version, rights: r.body.rights, pathsHash: r.body.pathsHash };
   }
 
   /** Exchange for a narrowed, short-lived access token. Never widens scopes. */
