@@ -84,7 +84,8 @@ your deployment wants them.
 Working development tree. The bridges and the sandbox adapter run in production
 development use; the qualification suites are included but not yet wired into an
 automated CI gate. Long-context work (specification, suite analysis, repository
-work) is done with SubQ Savant.
+work) is done with SubQ Savant. Currently developed and supported on **Linux only**;
+macOS and Windows ports are planned for later - check back.
 
 ## Design notes
 
