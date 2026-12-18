@@ -155,9 +155,18 @@ for (const chunk of chunks) {
 
   const transcript = path.join(dir, 'transcript.jsonl');
   const log = (row: any) => fs.appendFileSync(transcript, JSON.stringify({ ts: new Date().toISOString(), ...row }) + '\n');
-  const messages: ChatMessage[] = [{ role: 'system', content: SYSTEM }, { role: 'user', content: task }];
+  const SCAN_PHASE = `SCAN PHASE - no task is assigned yet.
+Do exactly two things and nothing else:
+1. TOOL SCAN: run \`command -v bash python3 pytest node git\`.
+2. FOLDER SCAN: run \`pwd\` and \`find . -maxdepth 3 -type d\` (or \`ls -R\` for small trees).
+Report both results briefly. The task will be handed to you after the scans.`;
+  const messages: ChatMessage[] = [{ role: 'system', content: SYSTEM }, { role: 'user', content: SCAN_PHASE }];
+  let scanDone = false;
+  let sawToolScan = false;
+  let sawFolderScan = false;
 
   let done = false;
+  let lastFingerprint = '';
   for (let step = 0; step < maxSteps && !done; step++) {
     record.steps = step + 1;
     let res;
@@ -165,7 +174,7 @@ for (const chunk of chunks) {
     catch (e) { log({ step, error: String(e).slice(0, 300) }); break; }
     log({ step, reply: res.content.slice(0, 4000), toolCalls: res.toolCalls.map((c) => ({ name: c.name, args: JSON.stringify(c.args).slice(0, 300) })) });
     if (!res.toolCalls.length) {
-      if (/TASK COMPLETE/.test(res.content)) { done = true; break; }
+      if (scanDone && /TASK COMPLETE/.test(res.content)) { done = true; break; }
       messages.push({ role: 'assistant', content: res.content }, { role: 'user', content: 'Continue with a tool call, or say TASK COMPLETE if the task is finished.' });
       continue;
     }
@@ -174,6 +183,21 @@ for (const chunk of chunks) {
       const r = execTool(call.name, call.args, policy, execOpts);
       log({ step, tool: call.name, status: r.status, output: r.output.slice(0, 2000) });
       messages.push({ role: 'tool', tool_call_id: call.id, content: 'exit ' + r.status + '\n' + r.output });
+      if (call.name === 'bash') {
+        const cmd = String(call.args.command ?? '');
+        if (/command -v/.test(cmd)) sawToolScan = true;
+        if (/(find \.|ls( -R)?\b)/.test(cmd)) sawFolderScan = true;
+        if (!scanDone && sawToolScan && sawFolderScan) {
+          scanDone = true;
+          messages.push({ role: 'user', content: 'Scan complete. Your task is now assigned:\n\n' + task });
+          log({ step, event: 'task-assigned', afterScan: true });
+        }
+      }
+      const fingerprint = call.name + ':' + JSON.stringify(call.args);
+      if (fingerprint === lastFingerprint) {
+        messages.push({ role: 'user', content: 'You just repeated the same command. The scan is done - stop scanning and perform the actual task now.' });
+      }
+      lastFingerprint = fingerprint;
     }
   }
 
