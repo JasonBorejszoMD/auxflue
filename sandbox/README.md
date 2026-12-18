@@ -181,7 +181,9 @@ absent, and measurements name their baseline. Every write is read back.
 
 - Exec control is a PATH allowlist; the seccomp denylist covers the dangerous
   syscalls but there is no per-binary supervisor yet.
-- The C helper has passed functional tests but not a dedicated security review.
+- The C helper is reviewed in `src/launcher/SECURITY-REVIEW.md`: no known
+  escape primitive; residuals are the seccomp denylist, stdin handling and
+  full-verdict signing.
 - The authority signs `id_token`s with HS256, a shared secret: a verifier must
   hold the authority secret. Asymmetric signing is not implemented.
 - Radio interfaces (LoRa/RNode) have not yet been tested inside the sandbox;

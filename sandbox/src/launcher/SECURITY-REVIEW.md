@@ -16,7 +16,11 @@ untrusted side escape, exceed its mounts, or reach the authority beyond asking?
 1. MEDIUM - Verdict mutuality. The helper trusts whatever answers on the
    auth socket path; a rogue process able to bind that path could answer
    ok:true. Mitigation: the authority should sign each verdict (HMAC over
-   chunk id + version + verdict) and the helper should verify it. OPEN.
+   chunk id + version + verdict) and the helper should verify it.
+   MITIGATED (2026-12-18, `b3460d6`): the authority signs the verdict with
+   HMAC-SHA256 and the helper verifies it before exec. Residual: the signature
+   binds the chunk id and an ok verdict, not the token version or the granted
+   rights - binding the full verdict is the remaining hardening.
 
 2. LOW - stdin is consumed by the token read. A sandboxed command that needs
    stdin gets EOF. Mitigation: pass the token on fd 3 or via a file instead.
@@ -25,8 +29,10 @@ untrusted side escape, exceed its mounts, or reach the authority beyond asking?
 3. LOW - Capabilities are retained after setup (root inside the namespace).
    The granular-network wrapper needs CAP_NET_ADMIN, but CAP_SYS_ADMIN and
    friends are not explicitly dropped post-mount. Mitigation: capset to the
-   minimal set before exec. PARTIAL (seccomp already denies mount/unshare/
-   ptrace/etc. after setup).
+   minimal set before exec.
+   MITIGATED (2026-12-18, `b3460d6`): `drop_capabilities()` keeps only
+   CAP_NET_ADMIN (the bridge wrapper configures the sandbox netns) and
+   CAP_NET_RAW. Seccomp still denies mount/unshare/ptrace/etc. after setup.
 
 4. LOW - seccomp is a denylist. Unknown or newly added dangerous syscalls pass
    by default. Mitigation: move to an allowlist once the workload's syscall set
@@ -53,6 +59,8 @@ untrusted side escape, exceed its mounts, or reach the authority beyond asking?
 
 ## Verdict
 
-No escape primitive found in the reviewed code. The two substantive gaps are
-verdict mutuality (1) and capability reduction (3); neither is an escape on its
-own, both should be closed before trusting the helper with hostile code.
+No escape primitive found in the reviewed code. The two substantive gaps -
+verdict mutuality (1) and capability reduction (3) - have since been mitigated
+in `b3460d6`. The residual items are the seccomp denylist (4), stdin handling
+(2), full-verdict signing (1, residual) and the INFO notes. The review was last
+reconciled with the code on 2026-12-18.

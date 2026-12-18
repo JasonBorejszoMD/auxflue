@@ -1,3 +1,0 @@
-{"ts":"2026-12-16T20:18:23.957Z","event":"launch","chunkId":"chunk-container-001","taskId":"task-container","profile":"standard","policyHash":"e0b76144a98f5f7cb247ed4aa3c478202d8258be7dbac9c9229ab3167768c4f2","tokenId":"tok_e701d4f315c9","claimVersion":1,"role":"coder","scopes":["fs:rw:/workspace","exec:node"],"startedAt":"2026-12-16T20:18:23.956Z"}
-{"ts":"2026-12-16T20:18:24.016Z","event":"probe-passed"}
-{"ts":"2026-12-16T20:18:24.056Z","event":"chunk-exit","code":0,"endedAt":"2026-12-16T20:18:24.056Z"}

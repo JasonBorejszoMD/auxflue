@@ -188,6 +188,11 @@ Consolidated from earlier internal development work; the git history is the auth
 - [ ] Code obfuscation before final compilation and release to GitHub - owner
   requirement: make any attempt to separate the `subq-savant-mnt` helper from
   the system even more difficult.
+  Status: the release build strips symbols and debug info and enables the stack
+  protector and full RELRO (`sandbox/src/launcher/build-subq-savant-mnt.sh`;
+  `AUX_DEBUG=1` keeps symbols for development). Full obfuscation is not
+  applied - recommendation: keep the helper reviewable, as it is an
+  open-source security component. Owner decision outstanding.
 
 ## Co-architects
 
