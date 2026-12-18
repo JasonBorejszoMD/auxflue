@@ -116,12 +116,10 @@ const bridgeProcs: ChildProcess[] = [];
 if (bridgeable) {
   fs.rmSync(bridgeDir, { recursive: true, force: true });
   fs.mkdirSync(bridgeDir, { recursive: true });
-  for (const r of egress) {
-    const sp = path.join(bridgeDir, r.port + '.sock');
-    const c = spawn('socat', ['UNIX-LISTEN:' + sp + ',fork', 'TCP:127.0.0.1:' + r.port], { stdio: 'ignore', detached: true });
-    c.unref();
-    bridgeProcs.push(c);
-  }
+  fs.writeFileSync(path.join(bridgeDir, 'rules.json'), JSON.stringify(egress.map((r) => ({ port: r.port, host: r.host, paths: r.paths, limits: r.limits }))));
+  const proxy = spawn(process.execPath, [path.join(import.meta.dirname, 'egress-proxy.mjs'), '--dir', bridgeDir, '--log', path.join(bridgeDir, 'requests.jsonl')], { stdio: 'ignore', detached: true });
+  proxy.unref();
+  bridgeProcs.push(proxy);
 }
 const cleanupBridge = () => {
   for (const c of bridgeProcs) { try { process.kill(-(c.pid as number), 'SIGTERM'); } catch {} }

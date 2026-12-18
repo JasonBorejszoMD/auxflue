@@ -22,6 +22,8 @@ export interface NetworkRule {
   port?: number;
   auth?: AuthRule;
   limits?: { ratePerMin?: number; maxBytes?: number };
+  /** L7 rules: which request paths and methods are allowed through. Empty = all. */
+  paths?: { path: string; methods?: string[] }[];
 }
 
 export interface MountRule {
@@ -80,6 +82,7 @@ export function validatePolicy(p: any): SandboxPolicy {
     if (r.direction !== 'egress' && r.direction !== 'ingress') errs.push('network[' + i + '].direction: must be egress|ingress');
     if (typeof r.host !== 'string' || !r.host) errs.push('network[' + i + '].host: required');
     if (r.auth && typeof r.auth.secretRef !== 'string') errs.push('network[' + i + '].auth.secretRef: must be a name');
+    if (r.paths && !Array.isArray(r.paths)) errs.push('network[' + i + '].paths: must be an array');
   }
   if (!Array.isArray(p.filesystem)) errs.push('filesystem: must be an array');
   else for (const [i, m] of p.filesystem.entries()) {
