@@ -56,6 +56,12 @@ function parseToken(t) {
   return m[1];
 }
 function newId() { return 'tok_' + crypto.randomBytes(6).toString('hex'); }
+function jwt(claims) {
+  const h = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT', kid: 'aux1' })).toString('base64url');
+  const p = Buffer.from(JSON.stringify(claims)).toString('base64url');
+  const s = crypto.createHmac('sha256', secret()).update(h + '.' + p).digest('base64url');
+  return h + '.' + p + '.' + s;
+}
 function effectiveStatus(tok) {
   if (tok.status === 'active' && tok.expiresAt && Date.parse(tok.expiresAt) <= Date.now()) return 'expired';
   return tok.status;
@@ -210,6 +216,7 @@ function serve() {
   const logPath = storePath.replace(/\.json$/, '.log.jsonl');
   const logv = (row) => fs.appendFileSync(logPath, JSON.stringify({ ts: new Date().toISOString(), ...row }) + '\n');
 
+  const issuer = opt('issuer', 'http://aux-authority');
   const server = http.createServer((req, res) => {
     let body = '';
     req.on('data', (c) => (body += c));
@@ -222,6 +229,21 @@ function serve() {
       const tok = id ? store.tokens[id] : null;
       const live = tok && effectiveStatus(tok) === 'active';
 
+      if (req.url === '/.well-known/openid-configuration' || req.url === '/oidc/.well-known/openid-configuration') {
+        return send(200, {
+          issuer,
+          authorization_endpoint: issuer + '/authorize',
+          token_endpoint: issuer + '/token',
+          introspection_endpoint: issuer + '/introspect',
+          response_types_supported: ['token'],
+          grant_types_supported: ['client_credentials'],
+          subject_types_supported: ['public'],
+          id_token_signing_alg_values_supported: ['HS256'],
+          scopes_supported: ['openid'],
+          claims_supported: ['iss', 'sub', 'aud', 'exp', 'iat', 'project', 'role', 'scopes', 'version'],
+          token_endpoint_auth_methods_supported: ['none'],
+        });
+      }
       if (req.url === '/authorize') {
         if (!live) { logv({ id: id ?? null, chunkId: msg.chunkId, verdict: 'deny', version: tok?.version ?? null }); return send(401, { error: 'invalid or inactive token' }); }
         if (msg.need && tok.rights) {
@@ -243,8 +265,10 @@ function serve() {
         const grant = { id: tok.id, sub: tok.sub, project: tok.project, role: tok.role, scopes: want.length ? want : tok.scopes, version: tok.version, exp: Date.now() + 300000 };
         const payload = Buffer.from(JSON.stringify(grant)).toString('base64url');
         const sig = crypto.createHmac('sha256', secret()).update(payload).digest('base64url');
+        const now = Math.floor(Date.now() / 1000);
+        const idToken = jwt({ iss: issuer, sub: tok.sub ?? tok.id, aud: tok.project ?? 'aux-authority', iat: now, exp: now + 300, project: tok.project, role: tok.role, scopes: grant.scopes, version: tok.version });
         logv({ id, event: 'exchange', scopes: grant.scopes, version: tok.version });
-        return send(200, { accessToken: payload + '.' + sig, scopes: grant.scopes, version: tok.version });
+        return send(200, { accessToken: payload + '.' + sig, token_type: 'Bearer', expires_in: 300, id_token: idToken, scopes: grant.scopes, version: tok.version });
       }
       if (req.url === '/introspect') {
         // Phase 1: same socket. Phase 2: Absurd-only listener.

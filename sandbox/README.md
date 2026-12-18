@@ -13,6 +13,7 @@ Token-gated process isolation for AI agents, built on the Flue framework.
   and Landlock write confinement before exec.
 - `src/authority/token-authority.mjs` - the credential authority: unix-socket
   service with OAuth-shaped endpoints (`/authorize`, `/token`, `/introspect`),
+  OIDC discovery metadata and an HS256 `id_token` on `/token`,
   agent tokens as identities (sub, project, role, rights, version, status),
   and the v1 rights grammar:
   `v1|sql:RWU|fs:1=ro,2=rw,3=x|net:rest=host:port|exec:node`
@@ -121,8 +122,8 @@ not intend to expose.
 short-lived material per run, or lets the proxy hold it; nothing is written to
 the workspace, the environment or the audit log. We use OAuth 2.0 shapes
 (authorization, token, introspection) with narrowing-only exchange - a token can
-reduce its own rights, never widen them. OIDC discovery and `id_token` are
-planned, not yet claimed.
+reduce its own rights, never widen them. OIDC discovery metadata and an HS256
+`id_token` are provided; the authority is not a general-purpose IdP.
 
 **Isolation model.** The kernel is the boundary and the policy is the map:
 
@@ -163,6 +164,8 @@ absent, and measurements name their baseline. Every write is read back.
 - Exec control is a PATH allowlist; the seccomp denylist covers the dangerous
   syscalls but there is no per-binary supervisor yet.
 - The C helper has passed functional tests but not a dedicated security review.
+- The authority signs `id_token`s with HS256, a shared secret: a verifier must
+  hold the authority secret. Asymmetric signing is not implemented.
 - Radio interfaces (LoRa/RNode) have not yet been tested inside the sandbox;
   Reticulum is currently verified over TCP.
 - Long-horizon token exchange (an agent refreshing or narrowing its own token from
