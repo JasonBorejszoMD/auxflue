@@ -47,12 +47,56 @@ agent's native protocol.
 > This GitHub release - from the Flue side, the Pi side and the Hermes side - is
 > posted in the spirit of the SubQ Savant competition.
 
+## Features
+
+**Isolation**
+- Our own helper, `subq-savant-mnt`, is the isolation primitive: user, mount,
+  pid, ipc, uts and net namespaces, uid/gid mapping, a fresh root from read-only
+  binds, `pivot_root`, a seccomp denylist, Landlock write confinement,
+  `no_new_privs`, and capabilities reduced to `CAP_NET_ADMIN`/`CAP_NET_RAW`.
+- A boundary probe runs inside every chunk before the workload and reports what
+  is actually enforced: workspace writes, system writes, home visibility,
+  network and the runtime allowlist.
+- Network is sealed by default. When bridged: nftables default-deny, one
+  declared endpoint at a time, an L7 REST proxy with path/method rules and rate
+  limits, and raw bridging for SSH, stream, tunnel, WebSocket and Reticulum.
+- The helper verifies a signed verdict from the authority before executing
+  anything, and fails closed if the authority is unreachable.
+
+**Authority and credentials**
+- `token-authority` is a unix-socket service: agent tokens are identities with
+  sub, project, role, rights, version and status. The token is the identity; the
+  uid is plumbing only.
+- The v1 rights grammar covers `sql`, `fs`, `net` and `exec`, with filesystem
+  numbers resolved through a path registry whose hash is bound to the token.
+- OAuth 2.0-shaped endpoints (`/authorize`, `/token`, `/introspect`), OIDC
+  discovery metadata and an HS256 `id_token`. Exchange is narrowing-only: a
+  token can reduce its rights, never widen them.
+- Signed verdicts, an append-only JSONL audit trail, and immediate revocation -
+  the next challenge is denied.
+
+**Task control**
+- Chunk-as-session: work is bounded per chunk, checkpointed, and fenced by
+  claim version so a stale task cannot proceed.
+- Absurd integration (the optional distribution): the auth gate challenges at
+  every task boundary, records the verdict and parks the task on deny.
+- A runner and a manifest generator drive the AuxGrade qualification suites
+  against the sandbox.
+
+**Agents and skills**
+- Boot environment initialization lists the skills and profiles available
+  inside the sandbox before a task is assigned.
+- Skills are scoped per application, not installed into a shared global
+  directory.
+- Composite agent and agent profiles, the Pi and Hermes bridges, and the
+  KoboldCpp provider.
+
 ## Layout
 
 - `sandbox/` - the Flue harness: our custom sandbox layer (workspace confinement,
   network off, home hidden), built on the Flue framework's SandboxFactory. On Linux
-  the adapter uses unprivileged bubblewrap namespaces as the OS-level isolation
-  mechanism - bubblewrap is a separate component, not the sandbox design itself.
+  the isolation is done by our own helper, `subq-savant-mnt` (user/mount/pid/ipc/
+  uts/net namespaces, pivot_root, seccomp and Landlock), driven by the launcher.
   Also here: the KoboldCpp provider, the composite agent and the agent profiles it
   runs.
 - `bridge/pi/` - `@auxilium/flue-pi-bridge`, the Flue->Pi bridge: drives a `pi --mode rpc` child over strict-LF
@@ -110,7 +154,6 @@ and are **not** included in this repository:
   (`libssl-dev`); the helper links `-lcrypto`.
 - **Sandbox runtime tools** - `socat` (bridge forwarders), `iproute2` and
   `nftables` (`ip`, `nft`), `bash`, `python3`, `git` and `timeout` (coreutils).
-  `bubblewrap` is optional: a fallback only when `subq-savant-mnt` is not built.
 - **Podman** - only for building and running the token-authority container
   (`sandbox/deploy/Containerfile.authority`).
 - **PostgreSQL** - only for the Absurd-integrated distribution (the `pg`

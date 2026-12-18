@@ -3,8 +3,8 @@
  * Shared sandbox execution: builds the isolation invocation for a
  * SandboxPolicy and runs a command inside it.
  *
- * Isolation primitive: our own subq-savant-mnt helper when built
- * (sandbox/artifacts/bin/subq-savant-mnt), otherwise bubblewrap as a fallback.
+ * Isolation primitive: our own subq-savant-mnt helper
+ * (sandbox/artifacts/bin/subq-savant-mnt).
  * All policy decisions are made here, in TypeScript.
  */
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
@@ -76,33 +76,13 @@ function isolateArgs(policy: SandboxPolicy, o: ExecOptions): string[] {
   return a;
 }
 
-function bwrapArgs(policy: SandboxPolicy, o: ExecOptions): string[] {
-  const a: string[] = ['--die-with-parent', '--new-session'];
-  a.push('--ro-bind', '/usr', '/usr', '--ro-bind', '/etc', '/etc');
-  a.push('--symlink', 'usr/bin', '/bin', '--symlink', 'usr/sbin', '/sbin');
-  a.push('--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64');
-  for (const b of runtimeBinds()) a.push('--ro-bind', b.src, b.dst);
-  a.push('--proc', '/proc', '--dev', '/dev', '--dir', '/tmp', '--tmpfs', '/tmp');
-  a.push('--dir', '/run', '--dir', '/run/auxilium');
-  if (o.socketPath) a.push('--bind', o.socketPath, '/run/auxilium/token.sock');
-  a.push('--dir', '/home', '--tmpfs', '/home');
-  a.push('--unshare-pid', '--unshare-ipc', '--unshare-uts');
-  a.push(sealed(policy, o) ? '--unshare-net' : '--share-net');
-  a.push('--dir', '/workspace', '--bind', o.workspace, '/workspace', '--chdir', '/workspace');
-  for (const m of o.mounts ?? []) {
-    if (m.kind === 'tmpfs') a.push('--tmpfs', m.dst);
-    else a.push(m.kind === 'ro' ? '--ro-bind' : '--bind', m.src!, m.dst);
-  }
-  for (const [k, v] of commonEnv(policy, o)) a.push('--setenv', k, v);
-  return a;
-}
 
 export interface ExecResult { status: number; stdout: string; stderr: string }
 
 export function runSandboxed(policy: SandboxPolicy, o: ExecOptions, cmd: string[]): ExecResult {
   const iso = isolateBinary();
-  const inner = iso ? [iso, ...isolateArgs(policy, o), '--', ...cmd]
-                    : ['bwrap', ...bwrapArgs(policy, o), '--', ...cmd];
+  if (!iso) return { status: 127, stdout: '', stderr: 'subq-savant-mnt not built - run sandbox/src/launcher/build-subq-savant-mnt.sh' };
+  const inner = [iso, ...isolateArgs(policy, o), '--', ...cmd];
   // Resource limits are applied by systemd, the owner of the cgroup hierarchy:
   // a transient scope with the requested properties. (The shared app scope
   // cannot delegate controllers to us directly.)

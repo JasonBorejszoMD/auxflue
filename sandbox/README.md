@@ -60,7 +60,6 @@ Pinned and locked in the repository, but installed on the host:
 - `gcc` and OpenSSL development headers (`libssl-dev`) to build
   `subq-savant-mnt` with `build-subq-savant-mnt.sh`.
 - `socat`, `iproute2`, `nftables`, `bash`, `python3`, `git` and `timeout`.
-- `bubblewrap` is optional: a fallback only when `subq-savant-mnt` is absent.
 - Podman for the authority container; PostgreSQL for the Absurd-integrated
   distribution.
 - Reticulum (`rnsd`, `rnstatus`) for the Reticulum transport and its tests;
