@@ -96,6 +96,68 @@ outside the declared endpoint stays denied.
 - Authority answers, it never accepts instructions from the sandbox.
 - Revocation is immediate at the authority; the next challenge is denied.
 
+## Standards and best practices
+
+**Protocol fidelity.** We build against the published Reticulum design and the
+reference implementation, not against our own interpretation. Interoperability
+is checked against the current RNS release in both directions, over real media
+where available (TCP today; radio and serial interfaces are not yet tested in
+the sandbox), including long transfers and edge cases. We do not add
+non-standard modes or "improvements" that change behaviour on a shared network:
+a private extension is still a fork of the airwaves once it transmits.
+
+**Network citizenship.** Nodes identify honestly, respect the shared medium and
+participate as members rather than broadcasting at the community. Reticulum is
+designed for scarce, intermittent links; bandwidth, airtime and other
+operators' infrastructure are borrowed resources, not ours.
+
+**Interface hygiene.** An interface is an invitation to connect. Discovery is
+opt-in, and publishing one exposes both its credentials (unless encrypted
+discovery is used) and the fact that the node exists. We default to no
+discovery, authenticate interfaces, and never advertise infrastructure we do
+not intend to expose.
+
+**Credentials.** Secrets never enter the sandbox. The launcher injects
+short-lived material per run, or lets the proxy hold it; nothing is written to
+the workspace, the environment or the audit log. We use OAuth 2.0 shapes
+(authorization, token, introspection) with narrowing-only exchange - a token can
+reduce its own rights, never widen them. OIDC discovery and `id_token` are
+planned, not yet claimed.
+
+**Isolation model.** The kernel is the boundary and the policy is the map:
+
+- namespaces (user, mount, pid, ipc, uts, net) with uid/gid mapping and
+  `pivot_root`;
+- mounts as the hard filesystem boundary - workspace and explicit rw binds
+  only, everything else read-only or hidden;
+- LSM confinement: seccomp denylist, Landlock write confinement,
+  `no_new_privs`, and a mandatory token check before exec;
+- cgroups for cpu, memory and pids at launch (planned);
+- network sealed by default; when bridged, nftables default-deny and one
+  declared endpoint at a time.
+
+We never weaken a control to make a test pass. If a task needs more access, it
+is granted explicitly in policy, not by disabling the boundary.
+
+**Licensing and attribution.** Our code is Apache-2.0, with a NOTICE recording
+authorship. Reticulum is an independent project: we integrate with it and
+credit it, we do not claim it. Vendored third-party material keeps its own
+license and version pointer (for example Absurd 0.5.1 under
+`vendor/absurd/0.5.1/`).
+
+**Versioning.** Released artifacts follow semantic versioning. A protocol or
+policy-grammar change is a breaking change even when the package version is
+unchanged. Dependencies are pinned - the project runtime through `.mise.toml`,
+packages through the lockfile - never floating.
+
+**Skills and packaging.** Skills are installed per application, not into a
+shared global directory. Each app owns the skills it ships, and nothing else
+depends on them being present.
+
+**Evidence over claims.** No result is "done" without a run that can be shown:
+boundary probe output, chunk artifacts, authority log. Benchmarks are honest or
+absent, and measurements name their baseline. Every write is read back.
+
 ## Known limits
 
 - Exec control is a PATH allowlist; the seccomp denylist covers the dangerous
