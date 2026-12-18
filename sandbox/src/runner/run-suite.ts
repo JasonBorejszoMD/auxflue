@@ -159,7 +159,9 @@ for (const chunk of chunks) {
 Do exactly two things and nothing else:
 1. TOOL SCAN: run \`command -v bash python3 pytest node git\`.
 2. FOLDER SCAN: run \`pwd\` and \`find . -maxdepth 3 -type d\` (or \`ls -R\` for small trees).
-Report both results briefly. The task will be handed to you after the scans.`;
+3. SKILL SCAN: if skills or profiles are present, list them:
+   \`ls .agents/skills .pi/skills 2>/dev/null; find . -maxdepth 4 -name SKILL.md 2>/dev/null | head\`.
+Report the results briefly. The task will be handed to you after the scans.`;
   const messages: ChatMessage[] = [{ role: 'system', content: SYSTEM }, { role: 'user', content: SCAN_PHASE }];
   let scanDone = false;
   let sawToolScan = false;
