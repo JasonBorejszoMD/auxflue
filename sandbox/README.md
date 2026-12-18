@@ -60,3 +60,7 @@ whole project (paths, tokens, sandbox settings, boot contexts) from one script.
   syscalls but there is no per-binary supervisor yet.
 - The C helper has passed functional tests but not a dedicated security review.
 - Network transports beyond bridged REST endpoints (SSH, Reticulum) are pending.
+- Long-horizon token exchange (an agent refreshing or narrowing its own token from
+  inside the sandbox) is NOT verified yet. The helper re-checks the token on every
+  exec, which covers short chunks; the agent-facing exchange will be built and
+  verified once the home-lab hardware upgrade is complete.
