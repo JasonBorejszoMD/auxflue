@@ -44,7 +44,9 @@ while (done < maxTasks) {
     continue;
   }
   const task = r.rows[0];
-  const ctx = { taskId: task.task_id, runId: task.run_id, queue, workerId, attempt: task.attempt };
+  const cp = await client.query('select state from absurd.get_task_checkpoint_state($1, $2, $3)', [queue, task.task_id, 'aux-auth']);
+  const expectedVersion = cp.rows[0]?.state?.version;
+  const ctx = { taskId: task.task_id, runId: task.run_id, queue, workerId, attempt: task.attempt, claimVersion: expectedVersion };
   try {
     await gate.wrapTaskExecution(ctx, async () => {
       const h = handlers[task.task_name];
@@ -52,6 +54,11 @@ while (done < maxTasks) {
       const out = await h(task.params);
       await client.query('select absurd.complete_run($1, $2, $3)', [queue, task.run_id, JSON.stringify(out)]);
     });
+    const last = JSON.parse(fs.readFileSync(checksPath, 'utf8').trim().split('\n').at(-1) ?? '{}');
+    if (last.claimVersion !== undefined) {
+      await client.query('select absurd.set_task_checkpoint_state($1, $2, $3, $4::jsonb, $5)',
+        [queue, task.task_id, 'aux-auth', JSON.stringify({ version: last.claimVersion }), task.run_id]);
+    }
     console.log('task', task.task_name, 'ran (claim version checked)');
   } catch (e) {
     const reason = e instanceof TaskParked ? 'PARKED: ' + e.reason : 'FAILED: ' + String(e).slice(0, 120);

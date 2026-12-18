@@ -15,6 +15,8 @@ export interface TaskCheckContext {
   queue?: string;
   workerId?: string;
   attempt?: number;
+  /** Claim version recorded when this work was first authorized. Mismatch = stale. */
+  claimVersion?: number;
 }
 
 export interface CheckRow {
@@ -72,6 +74,10 @@ export class AuthGate {
     if (!chal.ok) {
       this.record({ ...base, verdict: 'deny', tokenId: chal.claims?.id, claimVersion: chal.version, reason: chal.reason });
       throw new TaskParked(ctx.taskId, chal.reason ?? 'denied');
+    }
+    if (ctx.claimVersion !== undefined && chal.version !== ctx.claimVersion) {
+      this.record({ ...base, verdict: 'deny', tokenId: chal.claims?.id, claimVersion: chal.version, reason: 'claim version mismatch (expected ' + ctx.claimVersion + ')' });
+      throw new TaskParked(ctx.taskId, 'claim version mismatch');
     }
     this.record({ ...base, verdict: 'allow', tokenId: chal.claims?.id, claimVersion: chal.version });
     return execute();
