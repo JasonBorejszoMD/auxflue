@@ -110,7 +110,7 @@ logLine({ event: 'launch', ...record });
 // listener on a unix socket, and an in-sandbox socat forwards 127.0.0.1:<port>
 // to it. nftables default-deny inside the namespace keeps everything else shut.
 const egress = policy.network.filter((r) => r.direction === 'egress');
-const bridgeable = egress.length > 0 && egress.every((r) => r.port && (r.transport === 'rest' || ['ssh', 'stream', 'tunnel', 'websocket'].includes(r.transport)));
+const bridgeable = egress.length > 0 && egress.every((r) => r.port && (r.transport === 'rest' || ['ssh', 'stream', 'tunnel', 'websocket', 'reticulum'].includes(r.transport)));
 const bridgeDir = path.join(artifacts, 'bridge');
 const bridgeProcs: ChildProcess[] = [];
 if (bridgeable) {
