@@ -36,6 +36,9 @@ Token-gated process isolation for AI agents, built on the Flue framework.
   holds the Absurd worker and the auth gate that challenges the token at every
   task boundary. It is optional and depends on Absurd's Postgres. Do not wire it
   into the public path.
+  The Absurd 0.5.1 release files (schema, migration, absurdctl, habitat UI,
+  Apache-2.0 license) are vendored in `vendor/absurd/0.5.1/` so nothing
+  has to be downloaded from elsewhere - see `VERSION.md` there.
 
 ## Running
 
