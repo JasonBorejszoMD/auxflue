@@ -110,16 +110,25 @@ logLine({ event: 'launch', ...record });
 // listener on a unix socket, and an in-sandbox socat forwards 127.0.0.1:<port>
 // to it. nftables default-deny inside the namespace keeps everything else shut.
 const egress = policy.network.filter((r) => r.direction === 'egress');
-const bridgeable = egress.length > 0 && egress.every((r) => r.transport === 'rest' && r.host === '127.0.0.1' && r.port);
+const bridgeable = egress.length > 0 && egress.every((r) => r.port && (r.transport === 'rest' || ['ssh', 'stream', 'tunnel', 'websocket'].includes(r.transport)));
 const bridgeDir = path.join(artifacts, 'bridge');
 const bridgeProcs: ChildProcess[] = [];
 if (bridgeable) {
   fs.rmSync(bridgeDir, { recursive: true, force: true });
   fs.mkdirSync(bridgeDir, { recursive: true });
-  fs.writeFileSync(path.join(bridgeDir, 'rules.json'), JSON.stringify(egress.map((r) => ({ port: r.port, host: r.host, paths: r.paths, limits: r.limits }))));
-  const proxy = spawn(process.execPath, [path.join(import.meta.dirname, 'egress-proxy.mjs'), '--dir', bridgeDir, '--log', path.join(bridgeDir, 'requests.jsonl')], { stdio: 'ignore', detached: true });
-  proxy.unref();
-  bridgeProcs.push(proxy);
+  const restRules = egress.filter((r) => r.transport === 'rest');
+  if (restRules.length) {
+    fs.writeFileSync(path.join(bridgeDir, 'rules.json'), JSON.stringify(restRules.map((r) => ({ port: r.port, host: r.host, paths: r.paths, limits: r.limits }))));
+    const proxy = spawn(process.execPath, [path.join(import.meta.dirname, 'egress-proxy.mjs'), '--dir', bridgeDir, '--log', path.join(bridgeDir, 'requests.jsonl')], { stdio: 'ignore', detached: true });
+    proxy.unref();
+    bridgeProcs.push(proxy);
+  }
+  for (const r of egress.filter((x) => x.transport !== 'rest')) {
+    const sp = path.join(bridgeDir, r.port + '.sock');
+    const c = spawn('socat', ['UNIX-LISTEN:' + sp + ',fork', 'TCP:' + r.host + ':' + r.port], { stdio: 'ignore', detached: true });
+    c.unref();
+    bridgeProcs.push(c);
+  }
 }
 const cleanupBridge = () => {
   for (const c of bridgeProcs) { try { process.kill(-(c.pid as number), 'SIGTERM'); } catch {} }
