@@ -5,6 +5,10 @@
 - Version: 0.5.1 (schema "main" in absurd.sql; migration 0.5.0 -> 0.5.1 included)
 - Vendored: 2026-12-18, from the official 0.5.1 release bundle the owner downloaded.
 - License: Apache-2.0 (see LICENSE in this folder).
+- Not version-locked: our integration was developed against this version, but
+  nothing forbids a newer Absurd release. If you want a newer one, get it
+  directly from https://github.com/earendil-works/absurd - this folder is a
+  convenience copy, not a pin.
 
 Files:
 
