@@ -95,6 +95,33 @@ macOS and Windows ports are planned for later - check back.
 - Framing and correlation are strict: Pi is LF-only JSONL; Hermes is JSON-RPC over
   WebSocket with explicit handling of server-to-client requests.
 
+## Dependencies
+
+Version pins and lockfiles are committed; the following are installed on the host
+and are **not** included in this repository:
+
+- **Node.js 24.22.1** - pinned in `.mise.toml` (authoritative over the system
+  version). Install with `mise install`.
+- **pnpm 11.5.2** - declared as `packageManager`; enable with `corepack enable`.
+- **Sandbox npm packages** (`sandbox/package.json`, lockfile committed):
+  `@earendil-works/pi-ai`, `@flue/cli`, `@flue/runtime`, `just-bash`, `pg`,
+  `valibot`. Install with `pnpm install` in `sandbox/`.
+- **Isolation-helper build toolchain** - `gcc` and OpenSSL development headers
+  (`libssl-dev`); the helper links `-lcrypto`.
+- **Sandbox runtime tools** - `socat` (bridge forwarders), `iproute2` and
+  `nftables` (`ip`, `nft`), `bash`, `python3`, `git` and `timeout` (coreutils).
+  `bubblewrap` is optional: a fallback only when `subq-savant-mnt` is not built.
+- **Podman** - only for building and running the token-authority container
+  (`sandbox/deploy/Containerfile.authority`).
+- **PostgreSQL** - only for the Absurd-integrated distribution (the `pg`
+  package talks to it).
+- **Reticulum (RNS)** - `rnsd`/`rnstatus` from the Python RNS package, for the
+  Reticulum transport and its tests.
+- **KoboldCpp** - only for the offline model testing described below.
+
+Absurd 0.5.1 is the exception: its release files are vendored in
+`vendor/absurd/0.5.1/` and need no download.
+
 ## Running the token authority
 
 The sandbox refuses to run a chunk without a live token check, so the first

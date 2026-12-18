@@ -50,6 +50,24 @@ The authority is a single dependency-free Node service; a Containerfile is in
 `deploy/Containerfile.authority`, and `deploy/host-setup.example.sh` provisions a
 whole project (paths, tokens, sandbox settings, boot contexts) from one script.
 
+## Dependencies
+
+Pinned and locked in the repository, but installed on the host:
+
+- Node.js 24.22.1 (`.mise.toml`) and pnpm 11.5.2 (`packageManager`).
+- npm packages from `package.json`: `@earendil-works/pi-ai`, `@flue/cli`,
+  `@flue/runtime`, `just-bash`, `pg`, `valibot` (`pnpm-lock.yaml` is committed).
+- `gcc` and OpenSSL development headers (`libssl-dev`) to build
+  `subq-savant-mnt` with `build-subq-savant-mnt.sh`.
+- `socat`, `iproute2`, `nftables`, `bash`, `python3`, `git` and `timeout`.
+- `bubblewrap` is optional: a fallback only when `subq-savant-mnt` is absent.
+- Podman for the authority container; PostgreSQL for the Absurd-integrated
+  distribution.
+- Reticulum (`rnsd`, `rnstatus`) for the Reticulum transport and its tests;
+  KoboldCpp for offline model testing.
+
+`vendor/absurd/0.5.1/` is the one dependency shipped inside the repository.
+
 ## Reticulum
 
 **What it is.** Reticulum (the Reticulum Network Stack, RNS) is an open-source,
