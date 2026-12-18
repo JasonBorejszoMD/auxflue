@@ -186,6 +186,9 @@ absent, and measurements name their baseline. Every write is read back.
   hold the authority secret. Asymmetric signing is not implemented.
 - Radio interfaces (LoRa/RNode) have not yet been tested inside the sandbox;
   Reticulum is currently verified over TCP.
+- Queued, gated on hardware delivery: radio interface testing (LoRa/RNode)
+  inside the sandbox and long-horizon token exchange. The lab hardware is on
+  order; both close once it arrives.
 - Long-horizon token exchange (an agent refreshing or narrowing its own token from
   inside the sandbox) is NOT verified yet. The helper re-checks the token on every
   exec, which covers short chunks; the agent-facing exchange will be built and
