@@ -136,7 +136,7 @@ const execOpts: ExecOptions = {
   socketPath,
   extraEnv,
   authToken: agentToken,
-  mounts: [...cliMounts, ...rightMounts],
+  mounts: [...cliMounts, ...(bridgeable ? [{ kind: 'rw' as const, src: bridgeDir, dst: '/run/auxilium/bridge' }] : []), ...rightMounts],
 
   sealedOverride: bridgeable ? true : undefined,
 };
