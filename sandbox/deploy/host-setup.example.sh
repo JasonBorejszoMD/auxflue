@@ -1,5 +1,14 @@
 #!/usr/bin/env bash
 # Auxilium Nanotech / SubQ Savant - AuxFlue sandbox.
+# ---------------------------------------------------------------------------
+#        _.-~~~-._
+#      .'  \   /  '.
+#     /     \ /     \
+#    |       X       |        AUXILIUM NANOTECH
+#     \     / \     /
+#      '.  /   \  .'         PIONEERING CIRCULAR DESIGN
+#        '-.___.-'
+#
 # =============================================================================
 # HOST SETUP - everything a project needs, from one script
 # =============================================================================
