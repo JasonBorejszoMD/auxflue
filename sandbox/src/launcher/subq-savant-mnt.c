@@ -210,7 +210,16 @@ static void apply_landlock(void) {
   for (int i = 0; i < na; i++) {
     int pfd = open(allowed[i], O_PATH | O_CLOEXEC);
     if (pfd < 0) continue;
-    struct landlock_path_beneath_attr pb = { .allowed_access = access, .parent_fd = pfd };
+    struct stat st;
+    __u64 path_access = access;
+    if (fstat(pfd, &st) == 0 && !S_ISDIR(st.st_mode)) {
+      /* file-compatible rights only: directory-only MAKE and REMOVE rights are EINVAL on files */
+      path_access &= LANDLOCK_ACCESS_FS_WRITE_FILE;
+#ifdef LANDLOCK_ACCESS_FS_TRUNCATE
+      path_access |= (access & LANDLOCK_ACCESS_FS_TRUNCATE);
+#endif
+    }
+    struct landlock_path_beneath_attr pb = { .allowed_access = path_access, .parent_fd = pfd };
     if (syscall(SYS_landlock_add_rule, fd, LANDLOCK_RULE_PATH_BENEATH, &pb, 0) != 0)
       fprintf(stderr, "subq-savant-mnt: landlock add %s: %s\n", allowed[i], strerror(errno));
     close(pfd);
@@ -266,10 +275,12 @@ int main(int argc, char **argv) {
   char map[64]; int fd;
   fd = open("/proc/self/setgroups", O_WRONLY);
   if (fd >= 0) { if (write(fd, "deny", 4) < 0) {} close(fd); }
-  snprintf(map, sizeof map, "%d %d 1", uid, uid);
+  /* map our real uid to 0 inside: the exec'd process then keeps the namespace's
+   * capabilities (rootless-container model) instead of dropping them on exec. */
+  snprintf(map, sizeof map, "0 %d 1", uid);
   fd = open("/proc/self/uid_map", O_WRONLY); if (fd < 0) die("uid_map");
   if (write(fd, map, strlen(map)) < 0) die("write uid_map"); close(fd);
-  snprintf(map, sizeof map, "%d %d 1", gid, gid);
+  snprintf(map, sizeof map, "0 %d 1", gid);
   fd = open("/proc/self/gid_map", O_WRONLY); if (fd < 0) die("gid_map");
   if (write(fd, map, strlen(map)) < 0) die("write gid_map"); close(fd);
 

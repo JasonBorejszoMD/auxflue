@@ -9,7 +9,7 @@
  *     --chunk chunk-001 --task task-001 --artifacts <dir> --workspace <dir> \
  *     -- node script.mjs arg1
  */
-import { spawnSync, spawn } from 'node:child_process';
+import { spawnSync, spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -85,6 +85,30 @@ fs.writeFileSync(path.join(artifacts, 'chunk.json'), JSON.stringify(record, null
 const logLine = (row: object) => fs.appendFileSync(path.join(artifacts, 'sandbox-audit.jsonl'), JSON.stringify({ ts: new Date().toISOString(), ...row }) + '\n');
 logLine({ event: 'launch', ...record });
 
+// --- granular network: declared endpoints bridged over unix sockets ---
+// The netns stays sealed; each declared REST endpoint gets a host-side socat
+// listener on a unix socket, and an in-sandbox socat forwards 127.0.0.1:<port>
+// to it. nftables default-deny inside the namespace keeps everything else shut.
+const egress = policy.network.filter((r) => r.direction === 'egress');
+const bridgeable = egress.length > 0 && egress.every((r) => r.transport === 'rest' && r.host === '127.0.0.1' && r.port);
+const bridgeDir = path.join(artifacts, 'bridge');
+const bridgeProcs: ChildProcess[] = [];
+if (bridgeable) {
+  fs.rmSync(bridgeDir, { recursive: true, force: true });
+  fs.mkdirSync(bridgeDir, { recursive: true });
+  for (const r of egress) {
+    const sp = path.join(bridgeDir, r.port + '.sock');
+    const c = spawn('socat', ['UNIX-LISTEN:' + sp + ',fork', 'TCP:127.0.0.1:' + r.port], { stdio: 'ignore', detached: true });
+    c.unref();
+    bridgeProcs.push(c);
+  }
+}
+const cleanupBridge = () => {
+  for (const c of bridgeProcs) { try { process.kill(-(c.pid as number), 'SIGTERM'); } catch {} }
+  bridgeProcs.length = 0;
+};
+process.on('exit', cleanupBridge);
+
 // --- sandbox execution (shared implementation) ---
 const execOpts: ExecOptions = {
   workspace,
@@ -92,7 +116,8 @@ const execOpts: ExecOptions = {
   socketPath,
   extraEnv,
   authToken: agentToken,
-  mounts: cliMounts,
+  mounts: [...cliMounts, ...(bridgeable ? [{ kind: 'rw' as const, src: bridgeDir, dst: '/run/auxilium/bridge' }] : [])],
+  sealedOverride: bridgeable ? true : undefined,
 };
 
 function run(mounts: MountSpec[], c: string[], env: Record<string, string>): number {
@@ -123,6 +148,20 @@ if (probeCode !== 0) {
 logLine({ event: 'probe-passed' });
 
 // --- 2. the actual chunk ---
-const code = run([], cmd, {});
+let finalCmd = cmd;
+if (bridgeable) {
+  const wrapper = [
+    '/usr/sbin/ip link set lo up 2>/dev/null || true',
+    '/usr/sbin/nft add table inet aux 2>/dev/null || true',
+    '/usr/sbin/nft add chain inet aux out \'{ type filter hook output priority 0; policy drop; }\' 2>/dev/null || true',
+    '/usr/sbin/nft add rule inet aux out oifname "lo" accept 2>/dev/null || true',
+    ...egress.map((r) => 'socat TCP-LISTEN:' + r.port + ',fork,bind=127.0.0.1 UNIX-CONNECT:/run/auxilium/bridge/' + r.port + '.sock &'),
+    'sleep 0.5',
+    'exec "$@"',
+  ].join('\n');
+  finalCmd = ['/bin/bash', '-c', wrapper, 'sandbox-entry', ...cmd];
+}
+const code = run([], finalCmd, {});
+cleanupBridge();
 logLine({ event: 'chunk-exit', code, endedAt: new Date().toISOString() });
 process.exit(code);

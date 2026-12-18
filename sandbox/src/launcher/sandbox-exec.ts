@@ -22,6 +22,8 @@ export interface ExecOptions {
   extraEnv?: [string, string][];
   /** Agent token - the helper re-checks it with the authority on every exec. */
   authToken?: string;
+  /** Override: keep the network namespace sealed even when egress rules exist (bridged endpoints). */
+  sealedOverride?: boolean;
 }
 
 export function runtimeBinds(): { src: string; dst: string }[] {
@@ -40,7 +42,8 @@ function isolateBinary(): string | null {
   return fs.existsSync(cand) ? cand : null;
 }
 
-function sealed(policy: SandboxPolicy): boolean {
+function sealed(policy: SandboxPolicy, o: ExecOptions): boolean {
+  if (typeof o.sealedOverride === 'boolean') return o.sealedOverride;
   return policy.network.filter((r) => r.direction === 'egress').length === 0;
 }
 
@@ -54,7 +57,7 @@ function commonEnv(policy: SandboxPolicy, o: ExecOptions): [string, string][] {
 }
 
 function isolateArgs(policy: SandboxPolicy, o: ExecOptions): string[] {
-  const a: string[] = [sealed(policy) ? '--unshare-net' : '--share-net'];
+  const a: string[] = [sealed(policy, o) ? '--unshare-net' : '--share-net'];
   if (o.socketPath) a.push('--auth-socket', o.socketPath, '--chunk', o.chunkId);
   a.push('--ro-bind', '/usr', '/usr', '--ro-bind', '/etc', '/etc');
   for (const b of runtimeBinds()) a.push('--ro-bind', b.src, b.dst);
@@ -81,7 +84,7 @@ function bwrapArgs(policy: SandboxPolicy, o: ExecOptions): string[] {
   if (o.socketPath) a.push('--bind', o.socketPath, '/run/auxilium/token.sock');
   a.push('--dir', '/home', '--tmpfs', '/home');
   a.push('--unshare-pid', '--unshare-ipc', '--unshare-uts');
-  a.push(sealed(policy) ? '--unshare-net' : '--share-net');
+  a.push(sealed(policy, o) ? '--unshare-net' : '--share-net');
   a.push('--dir', '/workspace', '--bind', o.workspace, '/workspace', '--chdir', '/workspace');
   for (const m of o.mounts ?? []) {
     if (m.kind === 'tmpfs') a.push('--tmpfs', m.dst);
