@@ -23,7 +23,7 @@ fs.writeFileSync('/workspace/chunk-output.txt', 'chunk ran');
 console.log('hello from inside the sandbox, pid', process.pid);
 EOF
 
-node "$HERE/launch.ts" --profile standard --token "$TOKEN" --socket "$SOCK" \
+node "$HERE/launch.ts" --profile standard --token "$TOKEN" --socket "$SOCK" --auth-secret "$ROOT/authority.secret" \
   --chunk chunk-001 --task task-demo --workspace "$ROOT/ws" --artifacts "$ROOT/artifacts" \
   -- /opt/node/bin/node /workspace/hello.mjs
 

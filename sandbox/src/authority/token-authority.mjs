@@ -232,7 +232,8 @@ function serve() {
           }
         }
         logv({ id, chunkId: msg.chunkId, taskId: msg.taskId, verdict: 'allow', version: tok.version });
-        return send(200, { ok: true, version: tok.version, rights: tok.rights, pathsHash: tok.pathsHash, claims: claimsOf(tok) });
+        const sig = crypto.createHmac('sha256', secret()).update(msg.chunkId + ':ok').digest('hex');
+        return send(200, { ok: true, version: tok.version, sig, rights: tok.rights, pathsHash: tok.pathsHash, claims: claimsOf(tok) });
       }
       if (req.url === '/token') {
         if (!live) return send(401, { error: 'invalid or inactive token' });

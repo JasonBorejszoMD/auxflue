@@ -22,6 +22,8 @@ export interface ExecOptions {
   extraEnv?: [string, string][];
   /** Agent token - the helper re-checks it with the authority on every exec. */
   authToken?: string;
+  /** Path to the authority secret, so the helper can verify the verdict signature. */
+  authSecretFile?: string;
   /** Override: keep the network namespace sealed even when egress rules exist (bridged endpoints). */
   sealedOverride?: boolean;
 }
@@ -59,6 +61,7 @@ function commonEnv(policy: SandboxPolicy, o: ExecOptions): [string, string][] {
 function isolateArgs(policy: SandboxPolicy, o: ExecOptions): string[] {
   const a: string[] = [sealed(policy, o) ? '--unshare-net' : '--share-net'];
   if (o.socketPath) a.push('--auth-socket', o.socketPath, '--chunk', o.chunkId);
+  if (o.authSecretFile) a.push('--auth-secret-file', o.authSecretFile);
   a.push('--ro-bind', '/usr', '/usr', '--ro-bind', '/etc', '/etc');
   for (const b of runtimeBinds()) a.push('--ro-bind', b.src, b.dst);
   a.push('--bind', o.workspace, '/workspace');

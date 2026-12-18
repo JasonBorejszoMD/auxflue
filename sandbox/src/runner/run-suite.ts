@@ -150,7 +150,7 @@ for (const chunk of chunks) {
   // The runner gives the model bash/write/edit, so the policy must actually
   // permit the runtimes those tools need - regardless of profile defaults.
   policy.environment.languages = [...new Set([...policy.environment.languages, 'shell', 'python'])];
-  const execOpts: ExecOptions = { workspace: ws, chunkId: chunk.chunk_id, socketPath, authToken: token };
+  const execOpts: ExecOptions = { workspace: ws, chunkId: chunk.chunk_id, socketPath, authToken: token, authSecretFile: opt('auth-secret') };
   const record = { chunk: chunk.chunk_id, posture: chunk.posture, tokenId: chal.claims?.id, claimVersion: chal.version, model: modelName, startedAt: new Date().toISOString(), steps: 0, gate: null as any };
 
   const transcript = path.join(dir, 'transcript.jsonl');

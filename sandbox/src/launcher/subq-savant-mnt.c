@@ -20,6 +20,7 @@
 #include <sched.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <openssl/hmac.h>
 #include <string.h>
 #include <unistd.h>
 #include <errno.h>
@@ -35,6 +36,7 @@
 #include <linux/filter.h>
 #include <linux/seccomp.h>
 #include <linux/landlock.h>
+#include <linux/capability.h>
 #include <stddef.h>
 
 static void die(const char *m) { perror(m); exit(1); }
@@ -62,13 +64,42 @@ static void bind_mount(const char *src, const char *dst, int ro) {
   if (ro && mount(NULL, dst, NULL, MS_BIND | MS_REMOUNT | MS_RDONLY | MS_REC, NULL) != 0) die("remount ro");
 }
 
+/* HMAC-SHA256 hex - proves the verdict came from the authority, not a rogue
+ * process that managed to bind the socket path. */
+static char *hmac_hex(const char *secret, const char *msg) {
+  unsigned char out[EVP_MAX_MD_SIZE];
+  unsigned int len = 0;
+  HMAC(EVP_sha256(), secret, (int)strlen(secret), (unsigned char *)msg, strlen(msg), out, &len);
+  char *hex = malloc(len * 2 + 1);
+  for (unsigned int i = 0; i < len; i++) sprintf(hex + i * 2, "%02x", out[i]);
+  hex[len * 2] = 0;
+  return hex;
+}
+
+static char *read_line(const char *path) {
+  FILE *f = fopen(path, "r");
+  if (!f) return NULL;
+  char buf[512] = {0};
+  if (!fgets(buf, sizeof buf, f)) buf[0] = 0;
+  fclose(f);
+  buf[strcspn(buf, "\r\n")] = 0;
+  return strdup(buf);
+}
+
 /* Ask the token authority whether this chunk may run at all. */
-static int authorize(const char *sockpath, const char *chunk) {
+static int authorize(const char *sockpath, const char *chunk, const char *secret_file) {
   char token[512] = {0};
   ssize_t n = read(0, token, sizeof token - 1);
   if (n <= 0) { fprintf(stderr, "subq-savant-mnt: no agent token on stdin\n"); return -1; }
   while (n > 0 && (token[n-1] == '\n' || token[n-1] == '\r' || token[n-1] == ' ')) token[--n] = 0;
   if (strncmp(token, "aux1.", 5) != 0) { fprintf(stderr, "subq-savant-mnt: malformed token\n"); return -1; }
+
+  char *secret = read_line(secret_file);
+  if (!secret || !*secret) { fprintf(stderr, "subq-savant-mnt: cannot read the authority secret\n"); return -1; }
+  char msg[600];
+  snprintf(msg, sizeof msg, "%s:ok", chunk);
+  char *expect = hmac_hex(secret, msg);
+  free(secret);
 
   int fd = socket(AF_UNIX, SOCK_STREAM, 0);
   if (fd < 0) return -1;
@@ -93,6 +124,14 @@ static int authorize(const char *sockpath, const char *chunk) {
   if (got <= 0) return -1;
   if (!strstr(resp, " 200 ") || !strstr(resp, "\"ok\":true")) {
     fprintf(stderr, "subq-savant-mnt: token authority DENIED this chunk\n");
+    free(expect);
+    return -1;
+  }
+  char want[160];
+  snprintf(want, sizeof want, "\"sig\":\"%s\"", expect);
+  free(expect);
+  if (!strstr(resp, want)) {
+    fprintf(stderr, "subq-savant-mnt: verdict signature invalid - not the authority\n");
     return -1;
   }
   return 0;
@@ -230,15 +269,29 @@ static void apply_landlock(void) {
 #endif
 }
 
+/* After setup the process only needs what the workload legitimately uses.
+ * Seccomp already blocks the dangerous syscalls; this drops the capabilities
+ * behind them so a filter bypass would still find nothing to spend. */
+static void drop_capabilities(void) {
+  struct __user_cap_header_struct hdr = { _LINUX_CAPABILITY_VERSION_3, 0 };
+  struct __user_cap_data_struct data[2] = {{0}};
+  /* CAP_NET_ADMIN: per-namespace network configuration (bridge wrapper).
+   * CAP_NET_RAW: ordinary sockets. Nothing else. */
+  data[0].permitted = (1u << CAP_NET_ADMIN) | (1u << CAP_NET_RAW);
+  data[0].effective = data[0].permitted;
+  if (syscall(SYS_capset, &hdr, data) != 0) die("capset");
+}
+
 struct mop { int kind; const char *src, *dst; }; /* 0 ro-bind, 1 bind, 2 tmpfs */
 
 int main(int argc, char **argv) {
   int unshare_net = 1, nm = 0, ne = 0;
   struct mop mounts[64];
-  const char *envs[64], *chdir_to = NULL, *auth_socket = NULL, *chunk = "unassigned", *mem_max = NULL, *pids_max = NULL, *cpu_max = NULL;
+  const char *envs[64], *chdir_to = NULL, *auth_socket = NULL, *auth_secret = NULL, *chunk = "unassigned", *mem_max = NULL, *pids_max = NULL, *cpu_max = NULL;
   int i;
   for (i = 1; i < argc; i++) {
     if (!strcmp(argv[i], "--auth-socket")) auth_socket = argv[++i];
+    else if (!strcmp(argv[i], "--auth-secret-file")) auth_secret = argv[++i];
     else if (!strcmp(argv[i], "--chunk")) chunk = argv[++i];
     else if (!strcmp(argv[i], "--unshare-net")) unshare_net = 1;
     else if (!strcmp(argv[i], "--share-net")) unshare_net = 0;
@@ -262,7 +315,8 @@ int main(int argc, char **argv) {
 
   /* Mandatory: the authority must authorize this chunk before anything else. */
   if (!auth_socket) { fprintf(stderr, "subq-savant-mnt: --auth-socket is required\n"); return 2; }
-  if (authorize(auth_socket, chunk) != 0) return 3;
+  if (!auth_secret) { fprintf(stderr, "subq-savant-mnt: --auth-secret-file is required\n"); return 2; }
+  if (authorize(auth_socket, chunk, auth_secret) != 0) return 3;
 
   /* Capture the real ids BEFORE unsharing: inside the new user namespace
    * getuid() already returns the overflow uid (65534), and the kernel only
@@ -342,6 +396,7 @@ int main(int argc, char **argv) {
     free(kv);
   }
   if (chdir_to && chdir(chdir_to) != 0) die("chdir");
+  drop_capabilities();
   apply_landlock();
   apply_seccomp();
   execvp(cmd[0], cmd);
