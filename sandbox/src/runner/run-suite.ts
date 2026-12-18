@@ -164,6 +164,7 @@ Report both results briefly. The task will be handed to you after the scans.`;
   let scanDone = false;
   let sawToolScan = false;
   let sawFolderScan = false;
+  let scanSteps = 0;
 
   let done = false;
   let lastFingerprint = '';
@@ -187,9 +188,10 @@ Report both results briefly. The task will be handed to you after the scans.`;
         const cmd = String(call.args.command ?? '');
         if (/command -v/.test(cmd)) sawToolScan = true;
         if (/(find \.|ls( -R)?\b)/.test(cmd)) sawFolderScan = true;
-        if (!scanDone && sawToolScan && sawFolderScan) {
+        scanSteps++;
+        if (!scanDone && (sawToolScan && sawFolderScan || scanSteps >= 3)) {
           scanDone = true;
-          messages.push({ role: 'user', content: 'Scan complete. Your task is now assigned:\n\n' + task });
+          messages.push({ role: 'user', content: 'Scan phase over (scans seen: tool=' + sawToolScan + ', folder=' + sawFolderScan + '). Your task is now assigned:\n\n' + task });
           log({ step, event: 'task-assigned', afterScan: true });
         }
       }
