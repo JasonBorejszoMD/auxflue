@@ -5,6 +5,41 @@
 
 # AuxFlue
 
+```text
+@@@@@@@@@@@@@@@@@@@o-         .-o@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@-                    -@@@@@@@@@@@@@@
+@@@@@@@@@@@-     .--==========--.     =@@@@@@@@@@@
+@@@@@@@@@.    -===oooooooooooooo===-    .@@@@@@@@@
+@@@@@@@-      .-====ooooooooooooo====-.   -@@@@@@@
+@@@@@o         .  .-==ooooooooo==-.         #@@@@@
+@@@@-       .@@@@@@o..===ooo===.             =@@@@
+@@@-        .@@@@@@@@@=--===-                 =@@@
+@@=  ..      =oo#@@@@@@@o.-      .-==#@@.      o@@
+@@  .==.     -=ooo#@@@@@@-    .==oooo@@@@.  =.  @@
+@   ====      ==ooooo@@#   .##oooooo@@@@@- ===  .@
+#  -=oo==.     ==o===-    @@@@@#ooo@@@@@o.==o=.  @
+.  ==ooo==-     ...     .o@@@@@@@#@@@@@@-==oo=-  =
+  .==ooooo===.        .==oo@@@@@@@@@@@@===ooo==
+  .==oooooooo===--.-===ooooo#@@@@@@@@@==ooooo==.
+  .==ooooooooooo======ooooooo#@@@@@@@#==ooooo==.
+  .==ooooooo==-.     .==oooo#@@@@@@@@@o===ooo==
+.  ==oooo===.           =o#@@@@@@@@@@@@o-=ooo==  =
+#  -=ooo==.    .===-.    =@@@@@@#oo@@@@@=-==o=-  @
+@.  =oo==     -=oooo==.   .@@@@ooooo@@@@@--===  -@
+@@  .===     .=oooooo#@@=   .-==ooooo@@@@- -=.  @@
+@@=  .-      ==oooo@@@@@@#     .===oo#@@@   .  o@@
+@@@=         =o#@@@@@@@#=-=-        ....      =@@@
+@@@@=       .@@@@@@@@o.-=====-               =@@@@
+@@@@@#       -#@#=-.-===ooooo==-.           @@@@@@
+@@@@@@@-         .===oooooooooo====-      -@@@@@@@
+@@@@@@@@@.    -====oooooooooooooo===.   -@@@@@@@@@
+@@@@@@@@@@@=    .-==============-.    =@@@@@@@@@@@
+@@@@@@@@@@@@@@-       ......       =@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@o=.        .=#@@@@@@@@@@@@@@@@@@
+
+AUXILIUM NANOTECH
+```
+
 Flue orchestration for Auxilium: the base harness that creates isolated sandboxes and
 spawns Pi and Hermes agent sessions inside them, with Flue-side bridges that speak each
 agent's native protocol.
