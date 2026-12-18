@@ -7,7 +7,7 @@
  * remains the only authority. This gate never mutates a token - it only asks,
  * records the verdict, and parks the task when the answer is no.
  */
-import { TokenClient, type TokenClaims } from '../launcher/token-client.ts';
+import { TokenClient, type TokenClaims } from '../../launcher/token-client.ts';
 
 export interface TaskCheckContext {
   taskId: string;

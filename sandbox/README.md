@@ -26,6 +26,17 @@ Token-gated process isolation for AI agents, built on the Flue framework.
 - `src/orchestrator/auth-gate.ts` - the Absurd enforcement hook: challenge at
   every task boundary, record the verdict, park the task on deny.
 
+## Two paths
+
+- **Public path (what an outside user needs):** the token authority container
+  plus the launcher. Nothing else - no Absurd, no Postgres, no framework
+  services. `deploy/Containerfile.authority` and `deploy/host-setup.example.sh`
+  cover it.
+- **Internal integration (our agent-control stack):** `src/integrations/absurd/`
+  holds the Absurd worker and the auth gate that challenges the token at every
+  task boundary. It is optional and depends on Absurd's Postgres. Do not wire it
+  into the public path.
+
 ## Running
 
 The authority is a single dependency-free Node service; a Containerfile is in

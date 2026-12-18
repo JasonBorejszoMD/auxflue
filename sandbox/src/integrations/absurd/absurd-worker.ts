@@ -7,7 +7,7 @@
 import pg from 'pg';
 import fs from 'node:fs';
 import path from 'node:path';
-import { TokenClient } from '../launcher/token-client.ts';
+import { TokenClient } from '../../launcher/token-client.ts';
 import { AuthGate, TaskParked, type CheckRow } from './auth-gate.ts';
 
 const argv = process.argv.slice(2);

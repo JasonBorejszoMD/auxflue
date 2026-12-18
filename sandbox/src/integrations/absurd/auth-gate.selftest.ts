@@ -3,7 +3,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { TokenClient } from '../launcher/token-client.ts';
+import { TokenClient } from '../../launcher/token-client.ts';
 import { AuthGate, TaskParked } from './auth-gate.ts';
 
 const root = path.resolve(import.meta.dirname, '..', '..', 'artifacts', 'auth-gate-selftest');
