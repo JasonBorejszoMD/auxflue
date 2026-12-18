@@ -26,6 +26,10 @@ agent's native protocol.
 - `bridge/hermes/` - `@auxilium/flue-hermes-bridge`, the Flue->Hermes bridge: drives the Hermes TUI gateway over
   JSON-RPC/WebSocket (single-use ticket, request correlation, session
   create/submit/steer/interrupt, turn waiting) and exposes the `hermes_delegate` tool.
+- `qualification/` - the two model-qualification suites from AuxGrade
+  (agent-profile-compatibility and agent-fault-calibration), kept here so the
+  full qualification programme ships with the framework. See
+  `qualification/README.md`.
 
 ## Companion repositories
 
@@ -39,6 +43,13 @@ The agent-side bridges live in their own repositories:
 So both directions are available - Flue -> Pi and Flue -> Hermes from this repo,
 Pi -> Flue and Hermes -> Flue from the companion repos - whichever way around
 your deployment wants them.
+
+## Status
+
+Working development tree. The bridges and the sandbox adapter run in production
+development use; the qualification suites are included but not yet wired into an
+automated CI gate. Long-context work (specification, suite analysis, repository
+work) is done with SubQ Savant.
 
 ## Design notes
 
