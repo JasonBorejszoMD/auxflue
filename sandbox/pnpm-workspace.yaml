@@ -5,5 +5,16 @@ allowBuilds:
   esbuild: set this to true or false
   node-liblzma: set this to true or false
   protobufjs: set this to true or false
+minimumReleaseAgeExclude:
+  - '@modelcontextprotocol/client@2.6.0'
+  - '@modelcontextprotocol/core@2.6.0'
+  - '@modelcontextprotocol/sdk@1.32.3'
+  - '@modelcontextprotocol/server@2.6.0'
 onlyBuiltDependencies:
   - esbuild
+overrides:
+  undici: ">=7.30.1 <8"
+  cross-spawn: ">=7.1.1 <8"
+  "@modelcontextprotocol/sdk": "1.32.3"
+  "@modelcontextprotocol/server": "2.6.0"
+  "@modelcontextprotocol/client": "2.6.0"
