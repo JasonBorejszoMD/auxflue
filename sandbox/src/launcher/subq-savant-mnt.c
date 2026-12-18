@@ -333,10 +333,12 @@ int main(int argc, char **argv) {
    * capabilities (rootless-container model) instead of dropping them on exec. */
   snprintf(map, sizeof map, "0 %d 1", uid);
   fd = open("/proc/self/uid_map", O_WRONLY); if (fd < 0) die("uid_map");
-  if (write(fd, map, strlen(map)) < 0) die("write uid_map"); close(fd);
+  if (write(fd, map, strlen(map)) < 0) die("write uid_map");
+  close(fd);
   snprintf(map, sizeof map, "0 %d 1", gid);
   fd = open("/proc/self/gid_map", O_WRONLY); if (fd < 0) die("gid_map");
-  if (write(fd, map, strlen(map)) < 0) die("write gid_map"); close(fd);
+  if (write(fd, map, strlen(map)) < 0) die("write gid_map");
+  close(fd);
 
   if (mount(NULL, "/", NULL, MS_REC | MS_PRIVATE, NULL) != 0) die("make private");
 
