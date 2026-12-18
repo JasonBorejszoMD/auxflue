@@ -1,0 +1,11 @@
+# Auxilium Nanotech / SubQ Savant - AuxFlue sandbox.
+# Token authority: the standalone credential service for the sandbox.
+# Build:  podman build -t auxilium-token-authority -f sandbox/deploy/Containerfile.authority sandbox/src/authority
+# Run:    podman run -d --name aux-authority -v "$PWD/authority-data:/data" auxilium-token-authority
+FROM docker.io/library/node:24-alpine
+WORKDIR /app
+COPY token-authority.mjs /app/token-authority.mjs
+RUN mkdir -p /data && chown node:node /data
+USER node
+VOLUME /data
+ENTRYPOINT ["node", "/app/token-authority.mjs", "serve", "--socket", "/data/token.sock", "--store", "/data/authority.json"]

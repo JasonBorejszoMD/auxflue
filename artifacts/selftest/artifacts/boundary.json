@@ -2,7 +2,7 @@
   "chunkId": "chunk-001",
   "sealed": true,
   "execControl": "path-allowlist (phase 1)",
-  "ts": "2026-12-16T17:17:21.392Z",
+  "ts": "2026-12-18T07:09:42.109Z",
   "checks": [
     {
       "name": "write-workspace",
