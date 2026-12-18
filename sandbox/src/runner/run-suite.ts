@@ -155,7 +155,7 @@ for (const chunk of chunks) {
 
   const transcript = path.join(dir, 'transcript.jsonl');
   const log = (row: any) => fs.appendFileSync(transcript, JSON.stringify({ ts: new Date().toISOString(), ...row }) + '\n');
-  const SCAN_PHASE = `SCAN PHASE - no task is assigned yet.
+  const SCAN_PHASE = `ENVIRONMENT INITIALIZATION - no task is assigned yet.
 Do exactly two things and nothing else:
 1. TOOL SCAN: run \`command -v bash python3 pytest node git\`.
 2. FOLDER SCAN: run \`pwd\` and \`find . -maxdepth 3 -type d\` (or \`ls -R\` for small trees).
@@ -191,7 +191,7 @@ Report both results briefly. The task will be handed to you after the scans.`;
         scanSteps++;
         if (!scanDone && (sawToolScan && sawFolderScan || scanSteps >= 3)) {
           scanDone = true;
-          messages.push({ role: 'user', content: 'Scan phase over (scans seen: tool=' + sawToolScan + ', folder=' + sawFolderScan + '). Your task is now assigned:\n\n' + task });
+          messages.push({ role: 'user', content: 'Environment initialization done (scans seen: tool=' + sawToolScan + ', folder=' + sawFolderScan + '). Your task is now assigned:\n\n' + task });
           log({ step, event: 'task-assigned', afterScan: true });
         }
       }
