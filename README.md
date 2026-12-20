@@ -44,6 +44,11 @@ Flue orchestration for Auxilium: the base harness that creates isolated sandboxe
 spawns Pi and Hermes agent sessions inside them, with Flue-side bridges that speak each
 agent's native protocol.
 
+> AuxFlue is Auxilium's harness built on the [Flue](https://github.com/withastro/flue)
+> framework - not a replacement for it. Flue provides the agent/sandbox
+> foundation; AuxFlue adds our isolation layer, authority model, bridges and
+> qualification suites on top.
+
 > This GitHub release - from the Flue side, the Pi side and the Hermes side - is
 > posted in the spirit of the SubQ Savant competition.
 
