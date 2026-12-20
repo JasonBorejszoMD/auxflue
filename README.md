@@ -59,7 +59,10 @@ agent's native protocol.
   network and the runtime allowlist.
 - Network is sealed by default. When bridged: nftables default-deny, one
   declared endpoint at a time, an L7 REST proxy with path/method rules and rate
-  limits, and raw bridging for SSH, stream, tunnel, WebSocket and Reticulum.
+  limits, and raw bridging for SSH, stream, tunnel, WebSocket, Reticulum and
+  TCP/IP - both transports are supported (Reticulum interfaces: TCP server and
+  client, UDP, Auto Interface, I2P, Serial, KISS, AX.25 KISS, RNode LoRa, Pipe
+  and Backbone).
 - The helper verifies a signed verdict from the authority before executing
   anything, and fails closed if the authority is unreachable.
 
