@@ -40,16 +40,16 @@
 AUXILIUM NANOTECH
 ```
 
-Flue orchestration for Auxilium: AuxFlue is the base harness, built on the
-[Flue](https://github.com/withastro/flue) framework. Flue is the base; Pi and Hermes are
-clients - agent orchestration points - whose sessions run inside the isolated sandboxes
-AuxFlue creates, with Flue-side bridges that speak each agent's native protocol.
+Flue orchestration for Auxilium: the base is the
+[Flue](https://github.com/withastro/flue) framework. AuxFlue is Auxilium's development on
+top of it - our harness layer that creates isolated sandboxes and runs Pi and Hermes
+client sessions inside them, with Flue-side bridges that speak each agent's native
+protocol.
 
-> AuxFlue is Auxilium's harness built on the [Flue](https://github.com/withastro/flue)
-> framework - not a replacement for it. Flue provides the agent/sandbox
-> foundation; AuxFlue adds our isolation layer, authority model, bridges and
-> qualification suites on top. Pi and Hermes are the client agents that run inside the
-> sandboxes; they are not the base.
+> Flue is the base framework; AuxFlue is Auxilium's development into it - not a
+> replacement for it. Flue provides the agent/sandbox foundation; AuxFlue adds our
+> isolation layer, authority model, bridges and qualification suites on top. Pi and
+> Hermes are the client agents that run inside the sandboxes; they are not the base.
 
 > This GitHub release - from the Flue side, the Pi side and the Hermes side - is
 > posted in the spirit of the SubQ Savant competition.
