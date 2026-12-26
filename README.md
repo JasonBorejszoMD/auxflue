@@ -41,15 +41,16 @@ AUXILIUM NANOTECH
 ```
 
 Flue orchestration for Auxilium: the base is the
-[Flue](https://github.com/withastro/flue) framework. AuxFlue is Auxilium's development on
-top of it - our harness layer that creates isolated sandboxes and runs Pi and Hermes
-client sessions inside them, with Flue-side bridges that speak each agent's native
-protocol.
+[Flue](https://github.com/withastro/flue) framework. AuxFlue is Auxilium's harness
+development on top of it - hardened sandboxes, real authority, and bridges both ways.
+It creates isolated sandboxes and runs Pi and Hermes client sessions inside them, with
+Flue-side bridges that speak each agent's native protocol.
 
 > Flue is the base framework; AuxFlue is Auxilium's development into it - not a
 > replacement for it. Flue provides the agent/sandbox foundation; AuxFlue adds our
-> isolation layer, authority model, bridges and qualification suites on top. Pi and
-> Hermes are the client agents that run inside the sandboxes; they are not the base.
+> bridging, our sandboxing and isolation layer, the token system and authority model,
+> and the qualification suites on top. Pi and Hermes are the client agents that run
+> inside the sandboxes; they are not the base.
 
 > This GitHub release - from the Flue side, the Pi side and the Hermes side - is
 > posted in the spirit of the SubQ Savant competition.
@@ -103,12 +104,12 @@ protocol.
 
 ## Layout
 
-- `sandbox/` - the Flue harness: our custom sandbox layer (workspace confinement,
-  network off, home hidden), built on the Flue framework's SandboxFactory. On Linux
-  the isolation is done by our own helper, `subq-savant-mnt` (user/mount/pid/ipc/
-  uts/net namespaces, pivot_root, seccomp and Landlock), driven by the launcher.
-  Also here: the KoboldCpp provider, the composite agent and the agent profiles it
-  runs.
+- `sandbox/` - AuxFlue's sandbox layer on top of Flue: our custom sandbox layer
+  (workspace confinement, network off, home hidden), built on the Flue framework's
+  SandboxFactory. On Linux the isolation is done by our own helper,
+  `subq-savant-mnt` (user/mount/pid/ipc/uts/net namespaces, pivot_root, seccomp and
+  Landlock), driven by the launcher. Also here: the KoboldCpp provider, the composite
+  agent and the agent profiles it runs.
 - `bridge/pi/` - `@auxilium/flue-pi-bridge`, the Flue->Pi bridge: drives a `pi --mode rpc` child over strict-LF
   JSONL (correlation, event stream, evidence log, settle waiting, abort, orderly
   shutdown) and exposes the `pi_delegate` Flue tool.
