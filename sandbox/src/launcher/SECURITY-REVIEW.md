@@ -64,3 +64,23 @@ verdict mutuality (1) and capability reduction (3) - have since been mitigated
 in `b3460d6`. The residual items are the seccomp denylist (4), stdin handling
 (2), full-verdict signing (1, residual) and the INFO notes. The review was last
 reconciled with the code on 2026-12-18.
+
+## 2026-12-27 hardening (compiled helper)
+
+- `build-subq-savant-mnt.sh`: hardened compile (`-flto`, `-fstack-protector-strong`,
+  `-fstack-clash-protection`, `-D_FORTIFY_SOURCE=3`, `-fPIE -pie`,
+  `-fvisibility=hidden`, `-ffunction-sections -fdata-sections -Wl,--gc-sections`,
+  `-fno-asynchronous-unwind-tables -fno-unwind-tables -fno-ident`,
+  `-ffile-prefix-map`, `-Wl,-z,relro,-z,now -Wl,-z,noexecstack -Wl,--build-id=none`,
+  `-s` unless `AUX_DEBUG=1`), then removes `.comment` and `.note.gnu.build-id` with
+  `objcopy`. It writes `artifacts/bin/subq-savant-mnt.sha256` as the integrity pin.
+- `sandbox-exec.ts`: `isolateBinary()` verifies the helper SHA-256 before every
+  exec (`AUX_ISOLATE_SHA256` or the `<binary>.sha256` sidecar) and fails closed on
+  mismatch or missing pin.
+- `subq-savant-mnt.c`: HMAC verdict signature is compared with `CRYPTO_memcmp`
+  (constant time) instead of `strstr`; secret/expected/token buffers are wiped with
+  `explicit_bzero`; `prctl(PR_SET_DUMPABLE, 0)` is set after uid_map/gid_map are
+  written (a non-dumpable process has root-owned /proc/self files and cannot write
+  its own maps).
+- Verified with `sandbox/src/launcher/selftest.sh`: all boundary probe checks pass;
+  a wrong `AUX_ISOLATE_SHA256` makes the launcher refuse before the chunk.

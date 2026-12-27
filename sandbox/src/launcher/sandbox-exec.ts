@@ -8,6 +8,7 @@
  * All policy decisions are made here, in TypeScript.
  */
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { SandboxPolicy } from './policy.ts';
@@ -39,9 +40,36 @@ export function pathDirs(policy: SandboxPolicy): string[] {
   return dirs;
 }
 
+function sha256File(file: string): string {
+  return createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+
+function pinnedIsolateSha256(binaryPath: string): string | undefined {
+  const fromEnv = process.env.AUX_ISOLATE_SHA256;
+  if (fromEnv) return fromEnv.trim().toLowerCase();
+  const sidecar = binaryPath + '.sha256';
+  if (!fs.existsSync(sidecar)) return undefined;
+  const first = fs.readFileSync(sidecar, 'utf8').trim().split(/\s+/)[0] ?? '';
+  return /^[0-9a-f]{64}$/i.test(first) ? first.toLowerCase() : undefined;
+}
+
 function isolateBinary(): string | null {
   const cand = process.env.AUX_ISOLATE ?? path.join(import.meta.dirname, '..', '..', 'artifacts', 'bin', 'subq-savant-mnt');
-  return fs.existsSync(cand) ? cand : null;
+  if (!fs.existsSync(cand)) return null;
+  // Integrity: the helper is the trusted setup step, so verify its pinned
+  // SHA-256 before every exec (AUX_ISOLATE_SHA256, or the <binary>.sha256
+  // sidecar written by build-subq-savant-mnt.sh).
+  const expected = pinnedIsolateSha256(cand);
+  if (!expected) {
+    console.error(`subq-savant-mnt integrity pin missing for ${cand} (set AUX_ISOLATE_SHA256 or provide ${cand}.sha256)`);
+    return null;
+  }
+  const actual = sha256File(cand);
+  if (actual !== expected) {
+    console.error(`subq-savant-mnt integrity check FAILED: expected ${expected}, got ${actual}`);
+    return null;
+  }
+  return cand;
 }
 
 function sealed(policy: SandboxPolicy, o: ExecOptions): boolean {
@@ -81,7 +109,7 @@ export interface ExecResult { status: number; stdout: string; stderr: string }
 
 export function runSandboxed(policy: SandboxPolicy, o: ExecOptions, cmd: string[]): ExecResult {
   const iso = isolateBinary();
-  if (!iso) return { status: 127, stdout: '', stderr: 'subq-savant-mnt not built - run sandbox/src/launcher/build-subq-savant-mnt.sh' };
+  if (!iso) return { status: 127, stdout: '', stderr: 'subq-savant-mnt not built or failed the integrity check - run sandbox/src/launcher/build-subq-savant-mnt.sh' };
   const inner = [iso, ...isolateArgs(policy, o), '--', ...cmd];
   // Resource limits are applied by systemd, the owner of the cgroup hierarchy:
   // a transient scope with the requested properties. (The shared app scope

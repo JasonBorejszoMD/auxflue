@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <openssl/hmac.h>
+#include <openssl/crypto.h>
 #include <string.h>
 #include <unistd.h>
 #include <errno.h>
@@ -99,6 +100,7 @@ static int authorize(const char *sockpath, const char *chunk, const char *secret
   char msg[600];
   snprintf(msg, sizeof msg, "%s:ok", chunk);
   char *expect = hmac_hex(secret, msg);
+  explicit_bzero(secret, strlen(secret));
   free(secret);
 
   int fd = socket(AF_UNIX, SOCK_STREAM, 0);
@@ -124,13 +126,24 @@ static int authorize(const char *sockpath, const char *chunk, const char *secret
   if (got <= 0) return -1;
   if (!strstr(resp, " 200 ") || !strstr(resp, "\"ok\":true")) {
     fprintf(stderr, "subq-savant-mnt: token authority DENIED this chunk\n");
+    explicit_bzero(expect, strlen(expect));
     free(expect);
     return -1;
   }
-  char want[160];
-  snprintf(want, sizeof want, "\"sig\":\"%s\"", expect);
+  /* Compare the HMAC verdict signature in constant time. */
+  const char *sigkey = "\"sig\":\"";
+  const char *sig = strstr(resp, sigkey);
+  int sig_ok = 0;
+  if (sig) {
+    sig += strlen(sigkey);
+    size_t elen = strlen(expect);
+    if (strlen(sig) >= elen && CRYPTO_memcmp(sig, expect, elen) == 0 && sig[elen] == '"')
+      sig_ok = 1;
+  }
+  explicit_bzero(expect, strlen(expect));
   free(expect);
-  if (!strstr(resp, want)) {
+  explicit_bzero(token, sizeof token);
+  if (!sig_ok) {
     fprintf(stderr, "subq-savant-mnt: verdict signature invalid - not the authority\n");
     return -1;
   }
@@ -339,6 +352,11 @@ int main(int argc, char **argv) {
   fd = open("/proc/self/gid_map", O_WRONLY); if (fd < 0) die("gid_map");
   if (write(fd, map, strlen(map)) < 0) die("write gid_map");
   close(fd);
+
+  /* Do not dump core and do not allow other same-uid processes to ptrace us.
+   * Must run after uid_map/gid_map are written: a non-dumpable process has
+   * root-owned /proc/self files and could not write its own maps. */
+  prctl(PR_SET_DUMPABLE, 0, 0, 0, 0);
 
   if (mount(NULL, "/", NULL, MS_REC | MS_PRIVATE, NULL) != 0) die("make private");
 
